@@ -144,7 +144,7 @@ document.querySelectorAll("[data-copy]").forEach(button => {
     const userId = document.getElementById("botUserId").value.trim();
     const status = document.getElementById("connectionCheckStatus");
     const results = document.getElementById("connectionCheckResults");
-    if (!/^\\d{17,20}$/.test(userId)) {
+    if (!/^\d{17,20}$/.test(userId)) {
       status.textContent = "Enter a valid 17–20 digit Discord bot user ID.";
       return;
     }
