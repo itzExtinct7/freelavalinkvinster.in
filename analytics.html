@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Historical performance analytics for Vinster Lavalink.">
+  <title>Analytics — Vinster Lavalink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/incidents">Incidents</a></nav>
+  </header>
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">NODE TELEMETRY</p>
+      <h1>Performance over time.</h1>
+      <p class="sub">Shared node statistics collected every 15 minutes and retained for 30 days.</p>
+    </section>
+    <section class="content-card">
+      <div class="analytics-toolbar">
+        <div><div class="section-kicker">HISTORICAL ANALYTICS</div><h2>Player activity</h2></div>
+        <div class="range-switch" role="group" aria-label="Analytics time range">
+          <button type="button" data-range="24h" class="active">24 hours</button>
+          <button type="button" data-range="7d">7 days</button>
+          <button type="button" data-range="30d">30 days</button>
+        </div>
+      </div>
+      <div class="chart-legend"><span><i class="legend-dot playing"></i>Playing players</span><span><i class="legend-dot connected"></i>Connected players</span></div>
+      <div class="history-chart"><canvas id="historyChart" aria-label="Historical connected and playing player counts"></canvas></div>
+      <p class="chart-message" id="chartMessage" aria-live="polite">Loading historical samples…</p>
+    </section>
+    <dl class="analytics-metrics">
+      <div><dt>Peak playing</dt><dd id="peakPlaying">—</dd><p>Highest recorded concurrent listeners.</p></div>
+      <div><dt>Average playing</dt><dd id="averagePlaying">—</dd><p>Average during the selected period.</p></div>
+      <div><dt>Observed availability</dt><dd id="availability">—</dd><p>Based on scheduled monitoring samples.</p></div>
+      <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>One sample per monitoring run.</p></div>
+    </dl>
+    <p class="note analytics-footnote">Monitoring begins after storage and the scheduled collector are configured. Availability is an estimate from monitoring intervals, not a contractual uptime guarantee.</p>
+  </main>
+  <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Historical data · 30-day retention</span></footer>
+</div>
+<script src="/analytics.js"></script>
+</body>
+</html>
