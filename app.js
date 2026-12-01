@@ -26,7 +26,7 @@ function fake(){
 const frameLoss=f=>f?(f.nulled+Math.max(0,f.deficit))/Math.max(1,f.sent):0;
 
 function status(d){
- if(d.lav>.85||d.sys>.95)return['warn','The processor is close to its limit.'];
+ 
  if(frameLoss(d.frames)>.02)return['warn','Some audio frames are being dropped.'];
  return['ok',''];
 }
@@ -57,12 +57,7 @@ function apply(d){
  $('players').textContent=num(d.players);$('playing').innerHTML=num(d.playing)+`<small>of ${num(d.players)}</small>`;
  $('uptime').textContent=dur(d.uptime);
  $('ping').innerHTML=Number.isFinite(d.ping)?`${d.ping}<small>ms</small>`:'—';
- meter('lav',pct(d.lav));meter('sys',pct(d.sys));
- $('cores').textContent=d.cores?`${d.cores} CPU core${d.cores>1?'s':''} available`:'';
- const cap=d.max||d.alloc,mp=cap?pct(d.used/cap):0;
- $('memTxt').textContent=Number.isFinite(d.used)?bytes(d.used):'—';
- $('memNote').textContent=d.alloc?`${bytes(d.alloc)} allocated so far`+(d.max?`, can grow to ${bytes(d.max)}`:''):'';
- $('memBar').style.width=mp+'%';$('memBar').className='fill '+level(mp);
+
  const f=d.frames;
  $('sent').textContent=f?num(f.sent):'—';$('nulled').textContent=f?num(f.nulled):'—';$('deficit').textContent=f?num(f.deficit):'—';
  const loss=frameLoss(f);
@@ -79,7 +74,7 @@ function apply(d){
  }
  sub(why);draw();
 }
-function meter(k,p){$(k+'Txt').textContent=p+'%';$(k+'Bar').style.width=p+'%';$(k+'Bar').className='fill'+(k==='lav'?' v':'')+' '+level(p)}
+
 
 function fail(){
  if(fails<2&&last)return;
@@ -122,12 +117,10 @@ function draw(){
   x.beginPath();x.roundRect?x.roundRect(X,mid-a,bw,a*2,bw/2):x.rect(X,mid-a,bw,a*2);x.fill();
  });
  if(hist.length>1){
-  x.strokeStyle='#75e4d0';x.lineWidth=2;x.lineJoin='round';x.beginPath();
-  hist.forEach((s,i)=>{const X=w-(hist.length-i)*step+bw/2,Y=h-6-Math.min(1,s.c)*(h-12);i?x.lineTo(X,Y):x.moveTo(X,Y)});
-  x.stroke();
+  
  }
  const l=hist[hist.length-1];
- cv.setAttribute('aria-label',l?`Chart of the last ${Math.round(hist.length*EVERY/60000)} minutes. Now ${l.p} players playing, Lavalink CPU at ${pct(l.c)} percent.`:'Chart of playing players and Lavalink CPU. No data yet.');
+ cv.setAttribute('aria-label',l?`Chart of the last ${Math.round(hist.length*EVERY/60000)} minutes. Now ${l.p} players playing.`:'Chart of playing players. No data yet.');
 }
 
 $('refresh').addEventListener('click',poll);
