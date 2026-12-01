@@ -44,8 +44,12 @@ module.exports = async function handler(req, res) {
     const averageConnected = connectedSamples.length
       ? Math.round(connectedSamples.reduce((sum, s) => sum + s.players, 0) / connectedSamples.length * 10) / 10
       : 0;
-    const operational = samples.filter(s => s.status === "operational" || s.status === "degraded").length;
-    const availability = samples.length ? Math.round(operational / samples.length * 1000) / 10 : null;
+    const operational = samples.filter(s => s.status === "operational").length;
+    const degraded = samples.filter(s => s.status === "degraded").length;
+    const outages = samples.filter(s => s.status === "outage").length;
+    const successfulChecks = operational + degraded;
+    const successfulCheckRate = samples.length ? Math.round(successfulChecks / samples.length * 1000) / 10 : null;
+    const timestamps = samples.map(s => Number(s.timestamp)).filter(Number.isFinite).sort((a, b) => a - b);
 
     return res.status(200).json({
       range,
@@ -57,7 +61,12 @@ module.exports = async function handler(req, res) {
         averagePlaying,
         peakConnected,
         averageConnected,
-        availability
+        operationalSamples: operational,
+        degradedSamples: degraded,
+        outageSamples: outages,
+        successfulCheckRate,
+        firstSampleAt: timestamps.length ? timestamps[0] : null,
+        lastSampleAt: timestamps.length ? timestamps[timestamps.length - 1] : null
       }
     });
   } catch (error) {
