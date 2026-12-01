@@ -46,8 +46,51 @@ module.exports = async function handler(req, res) {
   const now = Date.now();
   const previous = parseLast(await command("GET", LAST_KEY));
 
+  let stats;
+  let upstreamError = null;
   try {
-    const stats = await getStats();
+    stats = await getStats();
+  } catch (error) {
+    upstreamError = error;
+  }
+
+  if (upstreamError) {
+    const message = String(upstreamError.message || "Unknown upstream error").slice(0, 300);
+    console.error("Lavalink check failed:", message);
+
+    if (previous && previous.online === true) {
+      await recordIncident({
+        id: "outage-" + now,
+        timestamp: now,
+        title: "Node connection issue detected",
+        message: "The Lavalink statistics endpoint could not be reached: " + message,
+        status: "investigating",
+        impact: "major",
+        source: "monitor"
+      });
+    }
+
+    await command("ZADD", HISTORY_KEY, String(now), JSON.stringify({
+      timestamp: now,
+      status: "outage",
+      players: null,
+      playingPlayers: null,
+      systemLoad: null,
+      lavalinkLoad: null,
+      memoryUsed: null,
+      memoryReservable: null
+    }));
+    await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - RETENTION_MS));
+    await command("SET", LAST_KEY, JSON.stringify({
+      status: "outage",
+      online: false,
+      seenOnline: Boolean(previous && previous.seenOnline),
+      timestamp: now
+    }));
+    return res.status(200).json({ ok: false, status: "outage", recorded: true });
+  }
+
+  try {
     const cpu = stats.cpu || {};
     const memory = stats.memory || {};
     const highLoad = Number(cpu.systemLoad) >= 0.85 || Number(cpu.lavalinkLoad) >= 0.85;
@@ -105,39 +148,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({ ok: true, sample, stored: true });
   } catch (error) {
-    console.error("Node monitoring check failed:", error.message);
-    const message = String(error.message || "Unknown upstream error").slice(0, 300);
-
-    if (previous && previous.online === true) {
-      await recordIncident({
-        id: "outage-" + now,
-        timestamp: now,
-        title: "Node connection issue detected",
-        message: "The Lavalink statistics endpoint could not be reached: " + message,
-        status: "investigating",
-        impact: "major",
-        source: "monitor"
-      });
-    }
-
-    await command("ZADD", HISTORY_KEY, String(now), JSON.stringify({
-      timestamp: now,
-      status: "outage",
-      players: null,
-      playingPlayers: null,
-      systemLoad: null,
-      lavalinkLoad: null,
-      memoryUsed: null,
-      memoryReservable: null
-    }));
-    await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - RETENTION_MS));
-    await command("SET", LAST_KEY, JSON.stringify({
-      status: "outage",
-      online: false,
-      seenOnline: Boolean(previous && previous.seenOnline),
-      timestamp: now
-    }));
-
-    return res.status(200).json({ ok: false, status: "outage", recorded: true });
+    console.error("Monitoring storage or processing failed:", error.message);
+    return res.status(502).json({ error: "Could not persist monitoring sample" });
   }
 };
