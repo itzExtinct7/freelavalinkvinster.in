@@ -5,6 +5,7 @@
   let range = "24h";
   let samples = [];
   const fmt = value => Number(value || 0).toLocaleString();
+  const dateTime = value => value ? new Date(value).toLocaleString() : "—";
   const shortTime = (timestamp) => {
     const date = new Date(timestamp);
     return range === "24h"
@@ -77,7 +78,13 @@
       $("averagePlaying").textContent = fmt(data.summary.averagePlaying);
       $("peakConnected").textContent = fmt(data.summary.peakConnected);
       $("averageConnected").textContent = fmt(data.summary.averageConnected);
-      $("availability").textContent = data.summary.availability == null ? "—" : data.summary.availability.toFixed(1) + "%";
+      $("successfulRate").textContent = data.summary.successfulCheckRate == null ? "—" : data.summary.successfulCheckRate.toFixed(1) + "%";
+      $("operationalSamples").textContent = fmt(data.summary.operationalSamples);
+      $("degradedSamples").textContent = fmt(data.summary.degradedSamples);
+      $("outageSamples").textContent = fmt(data.summary.outageSamples);
+      $("lastSample").textContent = dateTime(data.summary.lastSampleAt);
+      $("sampleWindow").textContent = data.summary.firstSampleAt ? "From " + dateTime(data.summary.firstSampleAt) : "No sample window available.";
+      $("dataCoverage").textContent = data.summary.sampleCount ? `Coverage: ${dateTime(data.summary.firstSampleAt)} to ${dateTime(data.summary.lastSampleAt)} · ${fmt(data.summary.sampleCount)} recorded checks in this range.` : "No monitoring samples are available for this range yet.";
       $("sampleCount").textContent = fmt(data.summary.sampleCount);
       $("chartMessage").textContent = samples.length
         ? "Showing " + samples.length.toLocaleString() + " real monitoring samples. Outage intervals are recorded separately."
@@ -87,7 +94,7 @@
       samples = [];
       draw();
       $("chartMessage").textContent = error.message;
-      ["peakPlaying","averagePlaying","peakConnected","averageConnected","availability","sampleCount"].forEach(id => $(id).textContent = "—");
+      ["peakPlaying","averagePlaying","peakConnected","averageConnected","successfulRate","operationalSamples","degradedSamples","outageSamples","sampleCount","lastSample","sampleWindow","dataCoverage"].forEach(id => $(id).textContent = "—");
     }
   }
 
