@@ -15,13 +15,13 @@
 <div class="wrap">
   <header class="top">
     <a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
-    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/incidents">Incidents</a></nav>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a></nav>
   </header>
   <main>
     <section class="page-hero">
       <p class="eyebrow">NODE TELEMETRY</p>
       <h1>Performance over time.</h1>
-      <p class="sub">Shared node statistics collected every 15 minutes and retained for 30 days.</p>
+      <p class="sub">Scheduled node statistics retained for 30 days.</p>
     </section>
     <section class="content-card">
       <div class="analytics-toolbar">
@@ -38,7 +38,9 @@
     </section>
     <dl class="analytics-metrics">
       <div><dt>Peak playing</dt><dd id="peakPlaying">—</dd><p>Highest recorded concurrent listeners.</p></div>
+      <div><dt>Peak connected</dt><dd id="peakConnected">—</dd><p>Highest concurrent connected players.</p></div>
       <div><dt>Average playing</dt><dd id="averagePlaying">—</dd><p>Average during the selected period.</p></div>
+      <div><dt>Average connected</dt><dd id="averageConnected">—</dd><p>Average connected players during the selected period.</p></div>
       <div><dt>Observed availability</dt><dd id="availability">—</dd><p>Based on scheduled monitoring samples.</p></div>
       <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>One sample per monitoring run.</p></div>
     </dl>
