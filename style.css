@@ -57,3 +57,19 @@ footer code{color:var(--text)}
 .frames.four{grid-template-columns:repeat(4,1fr)}#busy{font-size:clamp(1.3rem,3vw,1.8rem)}
 .events{list-style:none;margin:28px 0 0;padding:0;max-width:60ch}.events li{padding:9px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}.events b{color:var(--text);font-weight:500;margin-right:10px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.frames.four{grid-template-columns:1fr 1fr}}
+
+.activity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.activity-heading .lede{margin-top:5px;max-width:62ch}
+.simulated-label{flex:none;border:1px solid rgba(216,170,89,.45);color:var(--warn);background:rgba(216,170,89,.08);border-radius:99px;padding:5px 10px;font-size:.72rem;font-weight:700;letter-spacing:.08em}
+.activity-summary{display:flex;align-items:baseline;gap:9px;margin:0 0 16px;color:var(--muted);font-size:.9rem}
+.activity-summary strong{font-size:1.6rem;color:var(--text);font-variant-numeric:tabular-nums}
+.now-playing-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.now-playing-list li{min-width:0}
+.now-playing-card{display:flex;align-items:center;gap:13px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.track-art{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,#273a34,#17232b);color:var(--blue);font-size:1.2rem}
+.track-meta{min-width:0;flex:1}
+.track-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.track-artist{display:block;color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-time{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.activity-empty{padding:18px 0;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:650px){.now-playing-list{grid-template-columns:1fr}.activity-heading{gap:10px}.simulated-label{font-size:.65rem}}
