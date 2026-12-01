@@ -21,7 +21,7 @@
     <section class="page-hero">
       <p class="eyebrow">NODE TELEMETRY</p>
       <h1>Performance over time.</h1>
-      <p class="sub">Scheduled node statistics retained for 30 days.</p>
+      <p class="sub">Historical player counts and sampled service checks. Data is collected by a scheduled monitor and retained for up to 30 days.</p>
     </section>
     <section class="content-card">
       <div class="analytics-toolbar">
@@ -41,10 +41,19 @@
       <div><dt>Peak connected</dt><dd id="peakConnected">—</dd><p>Highest concurrent connected players.</p></div>
       <div><dt>Average playing</dt><dd id="averagePlaying">—</dd><p>Average during the selected period.</p></div>
       <div><dt>Average connected</dt><dd id="averageConnected">—</dd><p>Average connected players during the selected period.</p></div>
-      <div><dt>Observed availability</dt><dd id="availability">—</dd><p>Based on scheduled monitoring samples.</p></div>
-      <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>One sample per monitoring run.</p></div>
+      <div><dt>Successful checks</dt><dd id="successfulRate">—</dd><p>Operational and degraded checks, divided by recorded checks.</p></div>
+      <div><dt>Operational samples</dt><dd id="operationalSamples">—</dd><p>Checks without the configured high-load warning.</p></div>
+      <div><dt>Degraded samples</dt><dd id="degradedSamples">—</dd><p>Checks where the configured load threshold was reached.</p></div>
+      <div><dt>Outage samples</dt><dd id="outageSamples">—</dd><p>Checks where the node could not be reached.</p></div>
+      <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>Recorded monitoring runs in this period.</p></div>
+      <div><dt>Latest sample</dt><dd id="lastSample">—</dd><p id="sampleWindow">No sample window available.</p></div>
     </dl>
-    <p class="note analytics-footnote">Monitoring begins after storage and the scheduled collector are configured. Availability is an estimate from monitoring intervals, not a contractual uptime guarantee.</p>
+    <section class="content-card analytics-method">
+      <div class="section-kicker">HOW TO READ THIS DATA</div>
+      <h2>Sampled checks, not continuous uptime</h2>
+      <p class="lede">The scheduled collector currently runs once per day (00:00 UTC). Each point represents one check, not continuous monitoring. A successful-check rate is the share of recorded checks marked operational or degraded; it is not a percentage uptime SLA and cannot show outages between checks. Historical coverage depends on the collector and storage being configured and running.</p>
+      <p class="note" id="dataCoverage">Loading data coverage…</p>
+    </section>
   </main>
   <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Historical data · 30-day retention</span></footer>
 </div>
