@@ -29,10 +29,6 @@
     {
       "source": "/analytics",
       "destination": "/analytics.html"
-    },
-    {
-      "source": "/incidents",
-      "destination": "/incidents.html"
     }
   ],
   "headers": [
