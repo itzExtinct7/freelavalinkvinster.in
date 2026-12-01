@@ -34,10 +34,15 @@ module.exports = async function handler(req, res) {
       } catch {}
     }
 
-    const active = samples.filter(s => Number.isFinite(s.playingPlayers));
-    const peakPlaying = active.length ? Math.max(...active.map(s => s.playingPlayers)) : 0;
-    const averagePlaying = active.length
-      ? Math.round(active.reduce((sum, s) => sum + s.playingPlayers, 0) / active.length * 10) / 10
+    const playingSamples = samples.filter(s => Number.isFinite(s.playingPlayers));
+    const connectedSamples = samples.filter(s => Number.isFinite(s.players));
+    const peakPlaying = playingSamples.length ? Math.max(...playingSamples.map(s => s.playingPlayers)) : 0;
+    const averagePlaying = playingSamples.length
+      ? Math.round(playingSamples.reduce((sum, s) => sum + s.playingPlayers, 0) / playingSamples.length * 10) / 10
+      : 0;
+    const peakConnected = connectedSamples.length ? Math.max(...connectedSamples.map(s => s.players)) : 0;
+    const averageConnected = connectedSamples.length
+      ? Math.round(connectedSamples.reduce((sum, s) => sum + s.players, 0) / connectedSamples.length * 10) / 10
       : 0;
     const operational = samples.filter(s => s.status === "operational" || s.status === "degraded").length;
     const availability = samples.length ? Math.round(operational / samples.length * 1000) / 10 : null;
@@ -45,12 +50,13 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       range,
       retention: "30d",
-      collectedEveryMinutes: 15,
       samples,
       summary: {
         sampleCount: samples.length,
         peakPlaying,
         averagePlaying,
+        peakConnected,
+        averageConnected,
         availability
       }
     });
