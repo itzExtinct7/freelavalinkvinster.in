@@ -36,51 +36,71 @@
     <section class="int-hero">
       <p class="eyebrow">BUILD · CONNECT · INTEGRATE</p>
       <h1>Bring your bot to the node.</h1>
-      <p class="sub">A practical starting point for connecting a Discord music bot to FreeLavalinkVinster. Choose the connection profile, keep credentials outside your source code and adapt the node settings to the Lavalink client library you use.</p>
+      <p class="sub">Framework-focused guidance for wiring Lavalink into your Discord bot: client lifecycle, voice updates, player management, track results and playback events.</p>
     </section>
     <div class="int-grid">
-      <article class="int-card"><span class="section-kicker">01 / CONNECTION</span><h3>Choose an endpoint</h3><p>Use the secure or standard profile exactly as published in the Developer Guide. Do not mix the port and TLS settings.</p></article>
-      <article class="int-card"><span class="section-kicker">02 / CLIENT</span><h3>Use a compatible library</h3><p>Your Discord bot needs a Lavalink-compatible client. The library controls its own node object shape, events and player methods.</p></article>
-      <article class="int-card"><span class="section-kicker">03 / SECRETS</span><h3>Keep credentials private</h3><p>Load the node password from environment variables or your host's secret manager. Never publish Discord tokens or private credentials.</p></article>
-      <article class="int-card"><span class="section-kicker">04 / DEBUGGING</span><h3>Verify before playback</h3><p>Wait for the client to report a successful node connection before creating players or loading tracks.</p></article>
+      <article class="int-card"><span class="section-kicker">01 / DISCORD.JS</span><h3>Node.js bot projects</h3><p>Plan the Lavalink client around your Discord.js bot lifecycle: startup, shard readiness, voice state updates, player creation and cleanup.</p></article>
+      <article class="int-card"><span class="section-kicker">02 / PYTHON BOTS</span><h3>Python bot projects</h3><p>Structure your Lavalink integration around your Python Discord library, asynchronous startup, voice state handling and player events.</p></article>
+      <article class="int-card"><span class="section-kicker">03 / CUSTOM CLIENTS</span><h3>Other compatible clients</h3><p>Use a Lavalink v4-compatible client for your language or framework. Keep protocol handling inside the client rather than hand-building WebSocket messages.</p></article>
+      <article class="int-card"><span class="section-kicker">04 / ARCHITECTURE</span><h3>Separate bot logic from audio</h3><p>Keep commands, permissions and user interaction in your bot; delegate track loading and player operations to the Lavalink client and node.</p></article>
     </div>
 
     <section class="int-section">
-      <p class="section-kicker">01 / CONNECTION PROFILE</p><h2>Use the published endpoint values</h2>
-      <p>The current Developer Guide lists these connection profiles. Check that page for the authoritative values if the service configuration changes.</p>
-      <div class="credential-grid">
-        <div><span>Secure endpoint</span><strong>Host: freelavalinkvinster.in</strong><strong>Port: 443 · TLS enabled</strong></div>
-        <div><span>Standard endpoint</span><strong>Host: freelavalinkvinster.in</strong><strong>Port: 9018 · TLS disabled</strong></div>
-      </div>
-      <p class="int-note"><strong>Important:</strong> Secure profile means <code>secure: true</code> with port <code>443</code>. Standard profile means <code>secure: false</code> with port <code>9018</code>. Password and connection details are maintained in the <a href="/docs">Developer Guide</a>.</p>
-    </section>
-
-    <section class="int-section">
-      <p class="section-kicker">02 / ENVIRONMENT SETUP</p><h2>Keep settings out of your source code</h2>
-      <p>For a Node.js bot, define the connection values in your deployment environment. This sample uses placeholders: replace them with the values from the Developer Guide and never commit a real password.</p>
-      <div class="code-wrap"><div class="code-head"><span>Example environment variables · secure profile</span><button class="copy-btn" data-copy="envExample" type="button">Copy</button></div><pre id="envExample"><code>LAVALINK_HOST=freelavalinkvinster.in
-LAVALINK_PORT=443
-LAVALINK_PASSWORD=YOUR_NODE_PASSWORD
-LAVALINK_SECURE=true</code></pre></div>
-      <div class="code-wrap"><div class="code-head"><span>Read values in Node.js</span><button class="copy-btn" data-copy="envRead" type="button">Copy</button></div><pre id="envRead"><code>const nodeSettings = {
-  host: process.env.LAVALINK_HOST,
-  port: Number(process.env.LAVALINK_PORT),
-  password: process.env.LAVALINK_PASSWORD,
-  secure: process.env.LAVALINK_SECURE === "true"
-};
-
-if (!nodeSettings.host || !nodeSettings.password || !nodeSettings.port) {
-  throw new Error("Lavalink environment variables are missing");
-}</code></pre></div>
-      <p class="int-note">This is a generic JavaScript settings object, not a complete client-library initialization. Adapt property names and setup calls to the library you selected.</p>
-    </section>
-
-    <section class="int-section">
-      <p class="section-kicker">03 / INTEGRATION WORKFLOW</p><h2>Connect in the right order</h2>
+      <p class="section-kicker">01 / INTEGRATION LIFECYCLE</p><h2>What a complete integration needs to handle</h2>
+      <p>This page focuses on the bot-to-client integration layer. It does not repeat the node address or connection credentials; those remain in the <a href="/docs">Developer Guide</a>.</p>
       <div class="step-list">
-        <div><b>STEP 01</b><strong>Prepare your bot</strong><span>Set up your Discord application, bot runtime and a Lavalink-compatible client library.</span></div>
-        <div><b>STEP 02</b><strong>Configure the node</strong><span>Load the published host, port, password and TLS setting using your deployment secrets.</span></div>
-        <div><b>STEP 03</b><strong>Wait for readiness</strong><span>Handle the library's node-ready and node-error events before attempting player operations.</span></div>
+        <div><b>01 · STARTUP</b><strong>Initialize the client</strong><span>Create the Lavalink client using the configuration format required by your chosen library.</span></div>
+        <div><b>02 · READINESS</b><strong>Wait for node readiness</strong><span>Handle successful connections, reconnects and node errors before accepting playback commands.</span></div>
+        <div><b>03 · VOICE</b><strong>Coordinate voice state</strong><span>Pass the required Discord voice server and session updates through the client library.</span></div>
+        <div><b>04 · PLAYER</b><strong>Manage player state</strong><span>Create, update and destroy players when users join, leave or switch voice channels.</span></div>
+        <div><b>05 · TRACKS</b><strong>Handle load results</strong><span>Distinguish tracks, playlists, search results, empty results and load failures.</span></div>
+        <div><b>06 · EVENTS</b><strong>Handle playback events</strong><span>React to track start, end, exception and stuck events using your library's event model.</span></div>
+      </div>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">02 / FRAMEWORK GUIDES</p><h2>Choose your bot framework</h2>
+      <p>The exact code depends on the Lavalink client package and version you have installed. These are integration paths, not claims that a particular package has been tested against this public node.</p>
+      <div class="int-grid">
+        <article class="int-card"><h3>Discord.js</h3><p>Build a Node.js integration that connects your Discord client lifecycle to a Lavalink v4-compatible client. Document the package name and version before using copy-paste code.</p></article>
+        <article class="int-card"><h3>discord.py</h3><p>Build an asynchronous Python integration that coordinates bot startup, voice state updates and player events with a compatible Lavalink client.</p></article>
+        <article class="int-card"><h3>Other Discord libraries</h3><p>For other frameworks, confirm that the Lavalink client supports the protocol version and voice integration required by your Discord library.</p></article>
+        <article class="int-card"><h3>Custom applications</h3><p>Applications can integrate through a compatible Lavalink client or protocol implementation. Account for authentication, WebSocket lifecycle and REST operations.</p></article>
+      </div>
+      <p class="int-note">Library-specific copy-paste examples should be added only after the exact client package and version are selected. Imports, constructors, event names and voice adapters differ between libraries.</p>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">03 / RECOMMENDED PROJECT STRUCTURE</p><h2>Keep the integration maintainable</h2>
+      <p>Separate command handling from the audio layer so changes to your music player do not spread through the entire bot.</p>
+      <div class="code-wrap"><div class="code-head"><span>Illustrative folder structure</span><button class="copy-btn" data-copy="projectStructure" type="button">Copy</button></div><pre id="projectStructure"><code>src/
+  commands/
+    play.js
+    pause.js
+    skip.js
+  music/
+    lavalink-client.js
+    player-manager.js
+    track-handler.js
+    voice-handler.js
+  events/
+    ready.js
+    interactionCreate.js
+    voiceStateUpdate.js
+  config/
+    environment.js</code></pre></div>
+      <p class="int-note">This is an example project layout, not a required structure or a generated working bot. Adapt filenames and responsibilities to your framework.</p>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">04 / INTEGRATION CHECKLIST</p><h2>Before calling your integration complete</h2>
+      <div class="about-list">
+        <div><strong>Node readiness</strong><p>Your bot handles initial connection, reconnects and unavailable nodes.</p></div>
+        <div><strong>Voice state updates</strong><p>Required Discord voice state and server updates reach the Lavalink client.</p></div>
+        <div><strong>Track load outcomes</strong><p>Tracks, playlists, empty results and load errors are handled separately.</p></div>
+        <div><strong>Player cleanup</strong><p>Players are destroyed or cleaned up when they are no longer needed.</p></div>
+        <div><strong>Event handling</strong><p>Track end, exception and stuck events do not leave the bot in a broken state.</p></div>
+        <div><strong>Safe logging</strong><p>Errors are useful for debugging without exposing passwords or Discord tokens.</p></div>
       </div>
     </section>
 
@@ -106,7 +126,7 @@ if (!nodeSettings.host || !nodeSettings.password || !nodeSettings.port) {
 
     <section class="content-card">
       <div class="section-kicker">NEXT STEP</div><h2>Need help connecting?</h2>
-      <p class="lede">Read the connection reference or open the Help Center for port/TLS mismatches, authentication errors and node readiness troubleshooting.</p>
+      <p class="lede">Use the Developer Guide for node connection settings, or open the Help Center for authentication, connectivity and readiness troubleshooting.</p>
       <a href="/docs">Developer Guide →</a> &nbsp; · &nbsp; <a href="/help">Help Center →</a>
     </section>
   </main>
