@@ -95,8 +95,26 @@ LAVALINK_SECURE=false</code></pre>
       <p class="callout">Some libraries use <code>authorization</code> instead of <code>password</code>, or use a different structure for node settings. Follow the configuration format required by your chosen Lavalink client library.</p>
     </section>
 
+
+    <section class="content-card" id="connection-check">
+      <div class="section-kicker">04 / CONNECTION TESTER</div>
+      <h2>Test your Lavalink connection</h2>
+      <p class="lede">Enter your Discord bot's user ID to test both published Lavalink v4 WebSocket endpoints. The node password is kept server-side and is never requested or displayed here.</p>
+      <label for="botUserId" style="display:block;color:var(--muted);font-size:.85rem;margin:14px 0 6px">Discord bot user ID</label>
+      <input id="botUserId" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter your bot's Discord user ID" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#080d14;color:var(--text);font:inherit">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+        <button class="primary-btn" id="runConnectionCheck" type="button">Test both connections</button>
+        <span id="connectionCheckStatus" class="form-message" role="status" aria-live="polite"></span>
+      </div>
+      <div id="connectionCheckResults" class="endpoint-list" style="margin-top:18px">
+        <div><code>WSS · Port 443</code><span>Secure WebSocket — waiting for test.</span></div>
+        <div><code>WS · Port 9018</code><span>Standard WebSocket — waiting for test.</span></div>
+      </div>
+      <p class="note">A successful result confirms that Lavalink accepted the WebSocket handshake. It does not test Discord voice permissions or your bot's client-library configuration. The submitted bot ID is not stored.</p>
+    </section>
+
     <section class="content-card">
-      <div class="section-kicker">04 / STATUS AND MONITORING API</div>
+      <div class="section-kicker">05 / STATUS AND MONITORING API</div>
       <h2>Public status endpoints</h2>
       <p class="lede">The status website provides read-only monitoring information. These endpoints are separate from the WebSocket connection used by your bot.</p>
       <div class="endpoint-list">
@@ -120,6 +138,46 @@ document.querySelectorAll("[data-copy]").forEach(button => {
     } catch { button.textContent = "Copy unavailable"; }
   });
 });
+
+  const testButton = document.getElementById("runConnectionCheck");
+  testButton.addEventListener("click", async () => {
+    const userId = document.getElementById("botUserId").value.trim();
+    const status = document.getElementById("connectionCheckStatus");
+    const results = document.getElementById("connectionCheckResults");
+    if (!/^\\d{17,20}$/.test(userId)) {
+      status.textContent = "Enter a valid 17–20 digit Discord bot user ID.";
+      return;
+    }
+    testButton.disabled = true;
+    testButton.textContent = "Testing…";
+    status.textContent = "Checking both WebSocket endpoints…";
+    results.replaceChildren();
+    try {
+      const response = await fetch("/api/connection-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ userId })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Connection test failed.");
+      for (const item of data.results) {
+        const row = document.createElement("div");
+        const label = document.createElement("code");
+        label.textContent = item.name;
+        const detail = document.createElement("span");
+        detail.textContent = item.ok ? "Connected — Lavalink handshake accepted." : "Failed — " + item.message;
+        row.append(label, detail);
+        results.appendChild(row);
+      }
+      status.textContent = data.results.every(x => x.ok) ? "Both connections are working." :
+        data.results.some(x => x.ok) ? "One connection works. See the results." : "Neither connection completed the handshake.";
+    } catch (error) {
+      status.textContent = error.message || "Unable to run the connection test.";
+    } finally {
+      testButton.disabled = false;
+      testButton.textContent = "Test both connections";
+    }
+  });
 </script>
 </body>
 </html>
