@@ -23,6 +23,14 @@
     {
       "source": "/analytics",
       "destination": "/analytics.html"
+    },
+    {
+      "source": "/help",
+      "destination": "/help.html"
+    },
+    {
+      "source": "/integrations",
+      "destination": "/integrations.html"
     }
   ],
   "headers": [
