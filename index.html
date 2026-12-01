@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b12">
-  <meta name="description" content="Live infrastructure and performance monitoring for the Vinster Lavalink audio node.">
+  <meta name="description" content="A free Lavalink v4 node for Discord music bots. Live service status, player activity and developer resources.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Vinster Lavalink — Live Node Status">
+  <meta property="og:title" content="Vinster Lavalink — Music infrastructure for developers">
   <meta property="og:description" content="Live status, load and audio-frame health of the free Vinster Lavalink node.">
   <meta name="twitter:card" content="summary">
   <title>Vinster Lavalink — Node Control</title>
@@ -26,10 +26,11 @@
 
  <main id="main">
   <section class="hero">
-   <h1 id="headline" aria-live="polite">Checking the node…</h1>
-   <p class="sub" id="sub">Fetching live statistics.</p>
-   <canvas id="wave" role="img" aria-label="Chart of playing players and Lavalink CPU over the last 15 minutes"></canvas>
-   <p class="legend"><span><b></b>Playing players</span><span><b class="l"></b>Lavalink CPU</span><span id="span">Last 15 minutes, saved in this tab only</span></p>
+   <p class="eyebrow">FREE LAVALINK V4 · BUILT FOR DEVELOPERS</p>
+   <h1 id="headline" aria-live="polite">Your music bot deserves a reliable node.</h1>
+   <p class="sub" id="sub">A free Lavalink node for Discord music bots. Check live availability, player activity and connection details.</p>
+   <canvas id="wave" role="img" aria-label="Live chart of playing players over the last 15 minutes"></canvas>
+   <p class="legend"><span><b></b>Playing players</span><span id="span">Live activity · last 15 minutes</span></p>
   </section>
 
   <dl class="vitals">
@@ -51,7 +52,7 @@
    <ul class="events" id="events" aria-live="polite"></ul>
   </section>
 
-  <section class="block">
+  <section class="block" hidden>
    <div class="cols">
     <div>
      <h2>Processor</h2>
