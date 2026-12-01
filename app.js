@@ -10,21 +10,14 @@ const num=n=>Number.isFinite(n)?Math.round(n).toLocaleString():'—';
 const dur=ms=>{let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
 
 function norm(j){
- const s=(j&&(j.stats||j.data||j))||{},f=s.frameStats;
- return{players:+s.players||0,playing:+s.playingPlayers||0,uptime:+s.uptime||0,
-  frames:f?{sent:+f.sent||0,nulled:+f.nulled||0,deficit:+f.deficit||0}:null,node:s.node||null};
+ const s=(j&&(j.stats||j.data||j))||{};
+ return{players:+s.players||0,playing:+s.playingPlayers||0,uptime:+s.uptime||0,node:s.node||null};
 }
 function fake(){
  const t=Date.now()/1000,p=Math.round(40+25*Math.sin(t/40)+Math.random()*4);
- return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,frames:{sent:p*3000,nulled:Math.round(Math.random()*20),deficit:-Math.round(Math.random()*40)},ping:38+Math.round(Math.random()*12)};
+ return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,ping:38+Math.round(Math.random()*12)};
 }
-const frameLoss=f=>f?(f.nulled+Math.max(0,f.deficit))/Math.max(1,f.sent):0;
-
-function status(d){
- 
- if(frameLoss(d.frames)>.02)return['warn','Some audio frames are being dropped.'];
- return['ok',''];
-}
+function status(){return['ok',''];}
 
 async function poll(){
  clearTimeout(timer);
@@ -53,12 +46,6 @@ function apply(d){
  $('uptime').textContent=dur(d.uptime);
  $('ping').innerHTML=Number.isFinite(d.ping)?`${d.ping}<small>ms</small>`:'—';
 
- const f=d.frames;
- $('sent').textContent=f?num(f.sent):'—';$('nulled').textContent=f?num(f.nulled):'—';$('deficit').textContent=f?num(f.deficit):'—';
- const loss=frameLoss(f);
- $('verdict').textContent=!f?'No frame data yet. It appears once a player is connected.':
-  loss<.005?'Playback is smooth. Almost every frame arrived on time.':
-  loss<.02?'Minor stutter is possible for some listeners.':'Playback is stuttering. Many frames are being lost.';
  if(!demo)record(d);activity(d);
  const n=d.node;$('nodeBlock').hidden=!n;
  if(n){
