@@ -122,3 +122,53 @@ pre code{font:inherit}
 .footer-links a:hover{color:var(--blue)}
 .inner-page .top .page-nav{flex-wrap:wrap;justify-content:flex-end;gap:8px 13px}
 @media(max-width:520px){.inner-page .top{align-items:flex-start;gap:12px}.inner-page .top .page-nav{max-width:190px}.inner-page .top .page-nav a{font-size:.74rem}}
+
+
+/* Vinster visual refresh */
+:root{--bg:#070b11;--panel:#0e1722;--line:#1c2a38;--text:#f3f7f5;--muted:#93a2ad;--blue:#c7f36b;--violet:#65dfcf;--ok:#c7f36b;--warn:#f0bd68;--bad:#ff7181}
+body{font-family:"DM Sans","Space Grotesk",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -25%,rgba(101,223,207,.09),transparent 42%),var(--bg);letter-spacing:-.012em}
+h1,h2,h3,.brand,.section-kicker,.eyebrow{font-family:"Space Grotesk","DM Sans",sans-serif}
+.wrap{max-width:1160px}
+.top{padding:24px 0;border-bottom:1px solid rgba(147,162,173,.12)}
+.brand{font-size:1.05rem;font-weight:700;letter-spacing:-.04em}
+.brand-symbol{width:36px;height:36px;border-radius:11px;box-shadow:0 0 28px rgba(199,243,107,.13)}
+.page-nav a{font-weight:600}
+.page-nav a:hover,.page-nav a[aria-current=page]{color:var(--blue)}
+.refresh,.copy-btn{font-weight:650;transition:transform .2s,border-color .2s,background .2s}
+.refresh:hover,.copy-btn:hover{transform:translateY(-1px);background:#172433}
+.pill{font-weight:650}
+.hero{padding:clamp(54px,9vw,104px) 0 12px;position:relative}
+.hero .eyebrow{margin:0 0 18px}
+h1{font-size:clamp(2.8rem,7.4vw,5.7rem);line-height:.99;letter-spacing:-.065em;max-width:900px}
+.sub{font-size:1.08rem;line-height:1.75;color:#a5b2ba;max-width:62ch}
+#wave{height:clamp(120px,20vw,180px);margin-top:34px}
+.vitals{margin-top:26px;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(199,243,107,.045),transparent 50%),rgba(14,23,34,.78)}
+.vitals div{padding:18px 18px 18px 0}
+.vitals dt,.frames dt{font-size:.78rem;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.vitals dd{font-family:"Space Grotesk",sans-serif;font-size:clamp(2rem,4vw,3.15rem);letter-spacing:-.06em}
+section.block{padding:clamp(34px,5vw,58px) 0;border-top:1px solid rgba(147,162,173,.14)}
+h2{font-size:1.65rem;letter-spacing:-.045em}
+.lede{line-height:1.75;color:#9cabb5}
+.frames{gap:12px}
+.frames>div{padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 65%),var(--panel)}
+.frames dd{font-family:"Space Grotesk",sans-serif;letter-spacing:-.055em}
+.events{max-width:none}
+.events li{padding:13px 2px;border-color:rgba(147,162,173,.14)}
+.verdict{border:1px solid var(--line);border-left:3px solid var(--st);background:var(--panel);border-radius:12px}
+.inner-page .page-hero{padding:clamp(54px,8vw,90px) 0 34px}
+.page-hero .eyebrow{margin-bottom:18px}
+.content-card{margin:14px 0 20px;padding:clamp(22px,4vw,38px);border-color:rgba(147,162,173,.17);border-radius:20px;background:linear-gradient(145deg,rgba(101,223,207,.035),transparent 45%),rgba(14,23,34,.88);box-shadow:0 18px 55px rgba(0,0,0,.16)}
+.content-card h2{font-size:1.8rem;letter-spacing:-.05em}
+.section-kicker{font-size:.68rem}
+.credential-grid div,.analytics-metrics>div{background:rgba(255,255,255,.025);border-color:rgba(147,162,173,.17);border-radius:13px}
+.credential-grid strong{font-family:"Space Grotesk",sans-serif}
+.callout{background:rgba(199,243,107,.06);border-radius:0 12px 12px 0;line-height:1.7}
+pre{border-color:#263747;background:#080e16;border-radius:14px}
+.endpoint-list div{border-color:rgba(147,162,173,.14)}
+.analytics-metrics>div{padding:22px}
+.analytics-metrics dd{font-family:"Space Grotesk",sans-serif;letter-spacing:-.05em}
+.range-switch{border-radius:12px}
+.range-switch button{font-weight:650}
+footer{margin-top:24px;border-color:rgba(147,162,173,.14);line-height:1.8}
+@media(max-width:760px){.hero{padding-top:48px}.vitals{padding:8px 14px}.vitals div{padding:16px 10px 16px 0}.frames>div{padding:17px}}
+@media(max-width:520px){.top{align-items:flex-start}.actions{gap:7px}.refresh{padding:6px 10px}.pill{padding:6px 9px}.hero h1{font-size:clamp(2.6rem,13vw,4rem)}}
