@@ -62,10 +62,6 @@ module.exports = async function handler(req, res) {
       status: "outage",
       players: null,
       playingPlayers: null,
-      systemLoad: null,
-      lavalinkLoad: null,
-      memoryUsed: null,
-      memoryReservable: null
     }));
     await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - RETENTION_MS));
     await command("SET", LAST_KEY, JSON.stringify({
@@ -79,7 +75,6 @@ module.exports = async function handler(req, res) {
 
   try {
     const cpu = stats.cpu || {};
-    const memory = stats.memory || {};
     const systemLoad = Number(cpu.systemLoad);
     const lavalinkLoad = Number(cpu.lavalinkLoad);
     const loadKnown = Number.isFinite(systemLoad) && Number.isFinite(lavalinkLoad);
@@ -89,10 +84,6 @@ module.exports = async function handler(req, res) {
       status: highLoad ? "degraded" : "operational",
       players: Number(stats.players) || 0,
       playingPlayers: Number(stats.playingPlayers) || 0,
-      systemLoad: loadKnown ? systemLoad : null,
-      lavalinkLoad: loadKnown ? lavalinkLoad : null,
-      memoryUsed: Number(memory.used) || 0,
-      memoryReservable: Number(memory.reservable) || 0
     };
 
     await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(sample));
