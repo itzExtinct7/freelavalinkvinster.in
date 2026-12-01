@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Incidents and maintenance updates for Vinster Lavalink.">
+  <title>Incidents — Vinster Lavalink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/analytics">Analytics</a></nav>
+  </header>
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">SERVICE TRANSPARENCY</p>
+      <h1>Incidents & maintenance.</h1>
+      <p class="sub">Current service state, monitoring alerts and maintenance notices for the Vinster Lavalink node.</p>
+    </section>
+    <section class="content-card">
+      <div class="status-banner" id="serviceStatus"><span class="status-indicator"></span><div><strong>Checking service status</strong><p>Fetching the latest monitoring state…</p></div></div>
+      <div class="incident-header"><div><div class="section-kicker">SERVICE HISTORY</div><h2>Updates</h2></div><span id="lastChecked" class="last-checked">Last check —</span></div>
+      <div id="incidentList" class="incident-list" aria-live="polite"><p class="chart-message">Loading incident history…</p></div>
+    </section>
+
+    <details class="content-card admin-panel">
+      <summary>Operator tools · post an incident or maintenance update</summary>
+      <p class="lede">This form requires the private <code>INCIDENT_ADMIN_TOKEN</code> configured in Vercel. The token is sent only with this request and is not saved by the page.</p>
+      <form id="incidentForm">
+        <label>Admin token<input type="password" name="token" required autocomplete="off" placeholder="Enter operator token"></label>
+        <label>Update title<input type="text" name="title" maxlength="120" required placeholder="Scheduled maintenance"></label>
+        <label>Details<textarea name="message" maxlength="1200" required rows="3" placeholder="What is happening, who is affected, and expected impact?"></textarea></label>
+        <div class="form-two">
+          <label>Status<select name="status"><option value="scheduled">Scheduled</option><option value="investigating">Investigating</option><option value="identified">Identified</option><option value="monitoring">Monitoring</option><option value="resolved">Resolved</option></select></label>
+          <label>Impact<select name="impact"><option value="maintenance">Maintenance</option><option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option></select></label>
+        </div>
+        <button class="primary-btn" type="submit">Publish update</button>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </form>
+    </details>
+  </main>
+  <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Incidents · Maintenance · Service updates</span></footer>
+</div>
+<script src="/incidents.js"></script>
+</body>
+</html>
