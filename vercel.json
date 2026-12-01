@@ -9,9 +9,6 @@
     },
     "api/collect.js": {
       "maxDuration": 20
-    },
-    "api/connection-check.js": {
-      "maxDuration": 10
     }
   },
   "rewrites": [
