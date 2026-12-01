@@ -41,7 +41,7 @@
     </section>
     <div class="help-alert"><strong>Before troubleshooting:</strong> check the <a href="/">live overview</a> and confirm the node is responding. This guide cannot confirm your individual bot's configuration or hosting network.</div>
     <div class="help-layout">
-      <aside class="help-index"><b>On this page</b><a href="#first-checks">First checks</a><a href="#wrong-port">Port and TLS mismatch</a><a href="#auth">Authentication errors</a><a href="#not-ready">Node not ready</a><a href="#timeout">Timeouts and disconnects</a><a href="#track">Track loading issues</a><a href="#faq">Frequently asked</a></aside>
+      <aside class="help-index"><b>On this page</b><a href="#first-checks">First checks</a><a href="#wrong-port">Port and TLS mismatch</a><a href="#auth">Authentication errors</a><a href="#not-ready">Node not ready</a><a href="#timeout">Timeouts and disconnects</a><a href="#track">Track loading issues</a><a href="#voice">Discord voice connection</a><a href="#load-types">Track load responses</a><a href="#events">Playback events</a><a href="#resume">Reconnect and sessions</a><a href="#faq">Frequently asked</a></aside>
       <div>
         <section class="help-topic" id="first-checks">
           <p class="section-kicker">01 / START HERE</p><h2>First checks</h2>
@@ -75,8 +75,40 @@ Standard: port 9018 · secure false</code></pre>
           <p>Separate track loading from Discord voice connection. Check the Lavalink response for a load type or exception, verify the requested source is available on the node, and confirm your bot has successfully joined the intended voice channel.</p>
           <p>Different client libraries expose load results and errors differently. Consult your library's documentation for the exact event and error fields.</p>
         </section>
+        <section class="help-topic" id="voice">
+          <p class="section-kicker">07 / DISCORD VOICE</p><h2>The bot joins, but Lavalink never connects to voice</h2>
+          <p>A Lavalink voice connection depends on two Discord Gateway events reaching the Lavalink client: <code>VOICE_STATE_UPDATE</code> and <code>VOICE_SERVER_UPDATE</code>. A client needs information from both events before it can complete the voice connection.</p>
+          <p>Check that your Discord library and Lavalink client integration forward both events for the correct guild and bot shard. The voice connection data includes a Discord voice <code>sessionId</code> and channel ID from the voice-state update, plus the voice endpoint and token from the voice-server update. Let your Lavalink client library combine and forward these values; do not build a partial voice payload yourself.</p>
+          <p>Do not confuse the Discord voice <code>sessionId</code> with the separate Lavalink session ID received in the Lavalink WebSocket <code>ready</code> message. Never print the voice token in logs.</p>
+        </section>
+        <section class="help-topic" id="load-types">
+          <p class="section-kicker">08 / TRACK RESULTS</p><h2>Understand the track load response</h2>
+          <p>Lavalink v4 returns a <code>loadType</code> that tells your bot what happened. Handle each result separately instead of assuming every successful HTTP response contains a playable track:</p>
+          <pre><code>track    — one track was loaded
+playlist — a playlist was loaded
+search   — search results were returned
+empty    — no matches were found
+error    — loading failed; inspect the error data</code></pre>
+          <p>An <code>empty</code> result is not the same as a node connection failure. Check the identifier you sent, the search prefix and whether the relevant source manager is enabled. Lavalink's documented search prefixes include <code>ytsearch:</code>, <code>ytmsearch:</code> and <code>scsearch:</code>; they only work when the corresponding source manager is available.</p>
+          <p>For an <code>error</code> result, inspect the returned message, severity and cause. Avoid automatically retrying the same failing identifier in a tight loop. Client libraries may expose these result types through their own wrapper objects.</p>
+        </section>
+        <section class="help-topic" id="events">
+          <p class="section-kicker">09 / PLAYBACK EVENTS</p><h2>Track ends unexpectedly, gets stuck or throws an exception</h2>
+          <p>Use the event type and its details to identify the failure rather than treating every playback interruption as the same problem:</p>
+          <p><strong><code>TrackExceptionEvent</code>:</strong> inspect the exception message, severity and cause. The severity helps indicate whether the cause is expected, possibly external or likely a fault.</p>
+          <p><strong><code>TrackStuckEvent</code>:</strong> the track exceeded the configured stuck threshold. Record the track details and threshold, then check whether the issue is limited to one track or source.</p>
+          <p><strong><code>TrackEndEvent</code>:</strong> inspect the end reason. Reasons include <code>finished</code>, <code>loadFailed</code>, <code>stopped</code>, <code>replaced</code> and <code>cleanup</code>. Do not advance your queue for every end reason; for example, a stopped or replaced track should not be treated as a natural completion.</p>
+          <p><strong><code>WebSocketClosedEvent</code>:</strong> capture the close code, reason and whether the remote side closed the connection. Those details are more useful than a generic “playback stopped” message.</p>
+        </section>
+        <section class="help-topic" id="resume">
+          <p class="section-kicker">10 / SESSION RECOVERY</p><h2>The bot reconnects, but existing players do not recover</h2>
+          <p>A Lavalink WebSocket session ID is separate from the Discord voice session ID. Session resuming must be supported and configured by the node and your client library; receiving a new WebSocket connection does not by itself prove that existing players were resumed.</p>
+          <p>Use your library's documented session-resume handling. After reconnecting, check the Lavalink <code>ready</code> message and its <code>resumed</code> value. If the session was not resumed, your bot may need to recreate player state and rejoin voice channels using fresh Discord voice updates.</p>
+          <p>Also check the Discord Gateway shard that owns the guild. Lavalink's client connection depends on the bot receiving and forwarding the relevant Discord voice events. If that shard is disconnected or unhealthy, voice state updates may stop reaching the Lavalink client.</p>
+          <p class="help-alert"><strong>Compatibility note:</strong> These protocol details follow the Lavalink v4 documentation. FreeLavalinkVinster uses a Lavalink-compatible node implementation; behavior that depends on session resuming or specific events should be confirmed against the client library and current node implementation.</p>
+        </section>
         <section class="help-topic" id="faq">
-          <p class="section-kicker">07 / QUICK ANSWERS</p><h2>Frequently asked questions</h2>
+          <p class="section-kicker">11 / QUICK ANSWERS</p><h2>Frequently asked questions</h2>
           <details class="help-faq"><summary>Is this a Discord bot hosting service?</summary><p>No. FreeLavalinkVinster provides a public Lavalink node project. You still need to host and operate your own Discord bot.</p></details>
           <details class="help-faq"><summary>Does free access mean unlimited players?</summary><p>No player limit or unlimited capacity is promised by this help page. Capacity and availability can vary.</p></details>
           <details class="help-faq"><summary>Can I use any Lavalink client library?</summary><p>Use a client that supports the Lavalink version and connection method you are targeting. Configuration property names differ between libraries; follow that library's documentation.</p></details>
