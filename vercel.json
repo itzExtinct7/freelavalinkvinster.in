@@ -4,24 +4,17 @@
     "api/stats.js": {
       "maxDuration": 15
     },
-    "api/search.js": {
-      "maxDuration": 15
-    },
     "api/routeplanner.js": {
-      "maxDuration": 10
-    },
-    "api/decode.js": {
       "maxDuration": 10
     },
     "api/collect.js": {
       "maxDuration": 20
+    },
+    "api/connection-check.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
-    {
-      "source": "/player",
-      "destination": "/player.html"
-    },
     {
       "source": "/docs",
       "destination": "/docs.html"
