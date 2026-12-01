@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Learn about FreeLavalinkVinster: a free Lavalink v4 node project for Discord music bot developers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About — FreeLavalinkVinster">
+  <meta property="og:description" content="The project, its purpose, how it works and what developers should know.">
+  <title>About — FreeLavalinkVinster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .about-hero{padding:clamp(58px,9vw,104px) 0 46px;max-width:900px}
+    .about-hero h1{font-size:clamp(3rem,8vw,6rem);max-width:850px}
+    .about-hero .sub{max-width:68ch}
+    .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 42px}
+    .about-tile{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(101,223,207,.04),transparent 65%),var(--panel)}
+    .about-tile .tile-no{color:var(--blue);font:700 .75rem "Space Grotesk",sans-serif;letter-spacing:.12em}
+    .about-tile h3{font:600 1.12rem "Space Grotesk",sans-serif;margin:15px 0 8px}
+    .about-tile p,.about-copy{color:var(--muted);line-height:1.8;margin:0}
+    .about-section{padding:38px 0;border-top:1px solid rgba(147,162,173,.14)}
+    .about-section h2{font-size:clamp(1.7rem,4vw,2.35rem);margin:8px 0 14px}
+    .about-copy{max-width:76ch}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+    .flow-step{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+    .flow-step b{display:block;color:var(--blue);font:700 .75rem "Space Grotesk",sans-serif;letter-spacing:.1em;margin-bottom:10px}
+    .flow-step strong{display:block;font:600 1rem "Space Grotesk",sans-serif;margin-bottom:7px}
+    .flow-step span{color:var(--muted);font-size:.88rem;line-height:1.65}
+    .about-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+    .about-list>div{padding:18px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.02)}
+    .about-list strong{display:block;margin-bottom:6px}
+    .about-list p{color:var(--muted);line-height:1.7;margin:0;font-size:.92rem}
+    .about-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px;border:1px solid rgba(199,243,107,.25);border-radius:18px;background:linear-gradient(110deg,rgba(199,243,107,.08),rgba(101,223,207,.035))}
+    .about-cta h2{margin:0 0 7px}.about-cta p{margin:0;color:var(--muted);line-height:1.7}
+    .about-cta a{flex:none;text-decoration:none;color:#11180c;background:var(--blue);font-weight:700;padding:11px 16px;border-radius:10px}
+    .about-note{font-size:.86rem;color:var(--muted);line-height:1.7}
+    @media(max-width:760px){.about-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.about-cta{align-items:flex-start;flex-direction:column}}
+    @media(max-width:520px){.about-list,.flow{grid-template-columns:1fr}.about-tile{padding:19px}}
+  </style>
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="FreeLavalinkVinster home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav">
+      <a href="/">Overview</a>
+      <a href="/docs">Developer guide</a>
+      <a href="/analytics">Analytics</a>
+      <a href="/about" aria-current="page">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="about-hero">
+      <p class="eyebrow">THE PROJECT · THE PURPOSE</p>
+      <h1>Music infrastructure for developers.</h1>
+      <p class="sub">FreeLavalinkVinster is a free public Lavalink v4 node project for developers building and running Discord music bots. This site brings the node's connection information, developer guidance and service visibility into one place.</p>
+    </section>
+
+    <section class="about-grid" aria-label="Project principles">
+      <article class="about-tile"><span class="tile-no">01 / ACCESS</span><h3>Free to use</h3><p>The service is offered without a hosting subscription. Availability and capacity can vary, so free access should not be mistaken for a guaranteed service level.</p></article>
+      <article class="about-tile"><span class="tile-no">02 / BUILD</span><h3>Made for builders</h3><p>Connection details and integration guidance are published for developers who want to connect a compatible Discord music bot to Lavalink.</p></article>
+      <article class="about-tile"><span class="tile-no">03 / VISIBILITY</span><h3>Open service information</h3><p>Use the status overview and analytics page to inspect the statistics this project currently exposes.</p></article>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">01 / WHY IT EXISTS</p>
+      <h2>A simpler starting point for music bot projects.</h2>
+      <p class="about-copy">Running a Discord music bot involves more than writing bot commands. The bot also needs a compatible audio backend and a way to communicate with it. FreeLavalinkVinster aims to make that infrastructure easier to try by providing a public Lavalink endpoint alongside practical connection guidance. The goal is to reduce setup friction for developers experimenting with music features and smaller projects.</p>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">02 / HOW THE PIECES FIT</p>
+      <h2>Your bot talks to Lavalink. Lavalink handles the audio node workload.</h2>
+      <p class="about-copy">Lavalink is a separate audio server commonly used with Discord music bots. A bot uses a Lavalink client library to communicate with the node, manage player actions and coordinate playback for a Discord voice connection. Your bot still needs its own Discord application, bot code and compatible client library.</p>
+      <div class="flow" aria-label="High-level connection flow">
+        <div class="flow-step"><b>STEP 01</b><strong>Your Discord bot</strong><span>Receives commands and manages your bot's logic.</span></div>
+        <div class="flow-step"><b>STEP 02</b><strong>Lavalink client</strong><span>Connects your bot to the configured Lavalink node.</span></div>
+        <div class="flow-step"><b>STEP 03</b><strong>Public node</strong><span>Processes supported track and player requests.</span></div>
+        <div class="flow-step"><b>STEP 04</b><strong>Discord voice</strong><span>Audio is delivered through your bot's voice connection.</span></div>
+      </div>
+      <p class="about-note" style="margin-top:16px">This is a simplified conceptual overview, not a protocol diagram. Exact setup depends on the Lavalink client library and your bot architecture.</p>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">03 / WHAT YOU CAN FIND HERE</p>
+      <h2>Everything important, in its own place.</h2>
+      <div class="about-list">
+        <div><strong>Live status overview</strong><p>Current player counts, node uptime, response time and the additional statistics exposed by the status service.</p></div>
+        <div><strong>Developer guide</strong><p>Published node connection values and example configuration. Check the guide before adding the node to your bot.</p></div>
+        <div><strong>Analytics</strong><p>Historical player and monitoring samples where collection is configured and data is available.</p></div>
+        <div><strong>Service updates</strong><p>Use the public status pages for the latest information currently published by the project.</p></div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">04 / WHO IT IS FOR</p>
+      <h2>Built around the developer workflow.</h2>
+      <p class="about-copy">The node is intended for Discord bot developers who already understand the basics of running a bot and want to connect a Lavalink-compatible client. It may be useful for learning, testing, prototypes and projects whose needs fit the node's available capacity and usage rules.</p>
+      <p class="about-copy" style="margin-top:14px">It is not a replacement for your bot's hosting, Discord application, source code, or operational responsibilities. You remain responsible for your bot, its configuration, user experience and compliance with the relevant platform terms.</p>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">05 / TRANSPARENCY</p>
+      <h2>Know what a public node means.</h2>
+      <div class="about-list">
+        <div><strong>No uptime promise</strong><p>This is a free public service. No guaranteed uptime, response time, player limit or uninterrupted availability is promised here.</p></div>
+        <div><strong>Capacity can change</strong><p>Performance depends on current load, infrastructure and external services. A successful connection now does not guarantee future capacity.</p></div>
+        <div><strong>Statistics have limits</strong><p>Displayed values reflect the data available to the monitoring system. Historical coverage depends on successful collection and storage.</p></div>
+        <div><strong>Keep credentials safe</strong><p>Never expose your Discord bot token or private application credentials in public code, logs, screenshots or support requests.</p></div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <p class="section-kicker">06 / GET STARTED</p>
+      <div class="about-cta">
+        <div><h2>Ready to connect your bot?</h2><p>Read the connection guide, review the current status, and make sure your client configuration matches the published endpoint settings.</p></div>
+        <a href="/docs">Open developer guide ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Sound that never stands still. Vinster Lavalink.</span>
+    <nav class="footer-links"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/analytics">Analytics</a></nav>
+    <span>About FreeLavalinkVinster · Lavalink v4</span>
+  </footer>
+</div>
+</body>
+</html>
