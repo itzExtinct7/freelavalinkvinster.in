@@ -17,6 +17,10 @@
       "destination": "/docs.html"
     },
     {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
       "source": "/analytics",
       "destination": "/analytics.html"
     }
