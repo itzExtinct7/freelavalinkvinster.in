@@ -30,6 +30,11 @@ module.exports = async function handler(req, res) {
       try {
         const sample = JSON.parse(flat[i]);
         sample.timestamp = Number(flat[i + 1]) || sample.timestamp;
+        // Older records may contain hardware metrics that are no longer published.
+        delete sample.systemLoad;
+        delete sample.lavalinkLoad;
+        delete sample.memoryUsed;
+        delete sample.memoryReservable;
         samples.push(sample);
       } catch {}
     }
