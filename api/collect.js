@@ -137,6 +137,16 @@ module.exports = async function handler(req, res) {
         await recordIncident(entry);
         await command("SET", "vl:alerts:high-load", String(now));
       }
+    } else if (previous && previous.status === "degraded") {
+      await recordIncident({
+        id: "load-resolved-" + now,
+        timestamp: now,
+        title: "Resource load back to normal",
+        message: "Lavalink and system CPU usage have returned below the high-load threshold.",
+        status: "resolved",
+        impact: "minor",
+        source: "monitor"
+      });
     }
 
     await command("SET", LAST_KEY, JSON.stringify({
