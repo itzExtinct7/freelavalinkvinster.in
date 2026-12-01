@@ -46,6 +46,16 @@
       ctx.beginPath();
       valid.forEach((sample, i) => i ? ctx.lineTo(xAt(i), yAt(sample[key])) : ctx.moveTo(xAt(i), yAt(sample[key])));
       ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+      // Markers keep a single sample visible before a line can form.
+      valid.forEach((sample, i) => {
+        ctx.beginPath();
+        ctx.arc(xAt(i), yAt(sample[key]), valid.length === 1 ? 5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#101722";
+        ctx.stroke();
+      });
     };
     line("players", "#75e4d0");
     line("playingPlayers", "#c4f36b");
@@ -65,6 +75,8 @@
       samples = data.samples || [];
       $("peakPlaying").textContent = fmt(data.summary.peakPlaying);
       $("averagePlaying").textContent = fmt(data.summary.averagePlaying);
+      $("peakConnected").textContent = fmt(data.summary.peakConnected);
+      $("averageConnected").textContent = fmt(data.summary.averageConnected);
       $("availability").textContent = data.summary.availability == null ? "—" : data.summary.availability.toFixed(1) + "%";
       $("sampleCount").textContent = fmt(data.summary.sampleCount);
       $("chartMessage").textContent = samples.length
@@ -75,7 +87,7 @@
       samples = [];
       draw();
       $("chartMessage").textContent = error.message;
-      ["peakPlaying","averagePlaying","availability","sampleCount"].forEach(id => $(id).textContent = "—");
+      ["peakPlaying","averagePlaying","peakConnected","averageConnected","availability","sampleCount"].forEach(id => $(id).textContent = "—");
     }
   }
 
