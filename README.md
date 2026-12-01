@@ -68,3 +68,37 @@ The dashboard keeps a 24-hour, per-minute history of playing players and a log o
 | `/api/routeplanner` | `/v4/routeplanner/status` | IP-rotation summary on the dashboard; IPs are never returned |
 
 Deliberately **not** exposed: `/v4/sessions/{id}/...` (needs a websocket session id and controls players) and `POST /v4/routeplanner/free/*` (admin actions). Exposing them publicly would let anyone control or reset your node.
+
+## Shared analytics, incidents, and Discord notifications
+
+The dashboard's original **Recent activity** panel remains browser-local. The separate `/analytics` and `/incidents` pages use a shared Upstash Redis store and a Vercel Schedules collector.
+
+### Additional Vercel environment variables
+
+Create an Upstash Redis database and add these environment variables in Vercel → Project → Settings → Environment Variables:
+
+- `UPSTASH_REDIS_REST_URL`: the database HTTPS REST endpoint.
+- `UPSTASH_REDIS_REST_TOKEN`: the Upstash standard REST token. Keep this server-side; never use a read-only browser token here.
+- `CRON_SECRET`: a long random secret. Vercel Schedules sends it as a Bearer token to the collector route.
+- `DISCORD_WEBHOOK_URL` (optional): a private Discord webhook URL for outage, recovery, high-load, and operator incident notifications.
+- `INCIDENT_ADMIN_TOKEN`: a long random token used by the operator form on `/incidents`.
+
+Redeploy after adding or changing environment variables. Do not commit these values to GitHub.
+
+### Monitoring schedule
+
+`vercel.json` configures a Vercel Schedule every 15 minutes (Asia/Kolkata). It calls `/api/collect`, which requires the `CRON_SECRET` Bearer token, polls the real Lavalink v4 stats endpoint, and stores samples. The 30-day sorted-set retention is trimmed on each monitoring run.
+
+Vercel Schedules is currently in public beta. Its Hobby allowance is 5,000 scheduled runs per month; a 15-minute cadence is about 2,880 runs in a 30-day month. The platform may apply schedule jitter. See the current Vercel Schedules announcement: https://vercel.com/changelog/vercel-schedules-is-now-in-public-beta
+
+### Pages and APIs
+
+- `/docs`: developer connection guide. Your WebSocket host, port, password and TLS setting must be supplied to bot developers separately; the dashboard intentionally does not publish private credentials.
+- `/analytics`: site-wide player history and availability estimate from monitoring samples.
+- `/incidents`: automated outage/recovery and high-load events, plus an operator form for maintenance announcements.
+- `GET /api/history?range=24h|7d|30d`: shared time-series data.
+- `GET /api/incidents`: current monitoring state and recent incidents.
+- `POST /api/incidents`: operator-only incident/maintenance update. Requires `Authorization: Bearer <INCIDENT_ADMIN_TOKEN>`.
+- `GET /api/collect`: schedule target; requires `Authorization: Bearer <CRON_SECRET>`.
+
+Discord alerts are optional and only sent when `DISCORD_WEBHOOK_URL` is configured. Automatic alerts are emitted on a detected outage, recovery, and high resource load (high-load notices are rate-limited to once per hour). The monitor checks at the configured 15-minute cadence, so alert timestamps may lag the actual event.
