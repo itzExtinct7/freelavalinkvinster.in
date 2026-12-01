@@ -87,9 +87,9 @@ Redeploy after adding or changing environment variables. Do not commit these val
 
 ### Monitoring schedule
 
-`vercel.json` configures a Vercel Schedule every 15 minutes (Asia/Kolkata). It calls `/api/collect`, which requires the `CRON_SECRET` Bearer token, polls the real Lavalink v4 stats endpoint, and stores samples. The 30-day sorted-set retention is trimmed on each monitoring run.
+`vercel.json` uses the supported Vercel `crons` array and schedules one collection per day at 00:00 UTC. This is compatible with Vercel Hobby, whose Cron Jobs are limited to once per day; more frequent schedules require a plan that supports them. The endpoint requires the `CRON_SECRET` Bearer token. A Redis day-key lock makes repeated deliveries idempotent.
 
-Vercel Schedules is currently in public beta. Its Hobby allowance is 5,000 scheduled runs per month; a 15-minute cadence is about 2,880 runs in a 30-day month. The platform may apply schedule jitter. See the current Vercel Schedules announcement: https://vercel.com/changelog/vercel-schedules-is-now-in-public-beta
+If your Vercel project is on Pro and you want 15-minute analytics, change the cron expression to `*/15 * * * *`. That produces about 2,880 samples per 30-day month, which is still small for Redis storage. The 15-minute schedule is not suitable for Hobby. Vercel Cron schedules use UTC.
 
 ### Pages and APIs
 
