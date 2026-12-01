@@ -39,8 +39,6 @@ module.exports = async function handler(req, res) {
       players: stats.players,
       playingPlayers: stats.playingPlayers,
       uptime: stats.uptime,
-      memory: stats.memory,
-      cpu: stats.cpu,
       frameStats: stats.frameStats ?? null,
       node: info ? {
         version: (info.version && info.version.semver) || null,
