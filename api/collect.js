@@ -43,7 +43,14 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Analytics storage is not configured" });
   }
 
-  const now = Date.now();
+  const executionId = String(req.headers["ce-id"] || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
+  if (executionId) {
+    const claimed = await command("SET", "vl:schedule:run:" + executionId, "1", "NX", "EX", "86400");
+    if (claimed !== "OK") return res.status(200).json({ ok: true, duplicate: true });
+  }
+
+  const scheduledAt = Date.parse(req.headers["ce-vssscheduledat"] || "");
+  const now = Number.isFinite(scheduledAt) ? scheduledAt : Date.now();
   const previous = parseLast(await command("GET", LAST_KEY));
 
   let stats;
@@ -93,14 +100,17 @@ module.exports = async function handler(req, res) {
   try {
     const cpu = stats.cpu || {};
     const memory = stats.memory || {};
-    const highLoad = Number(cpu.systemLoad) >= 0.85 || Number(cpu.lavalinkLoad) >= 0.85;
+    const systemLoad = Number(cpu.systemLoad);
+    const lavalinkLoad = Number(cpu.lavalinkLoad);
+    const loadKnown = Number.isFinite(systemLoad) && Number.isFinite(lavalinkLoad);
+    const highLoad = loadKnown && (systemLoad >= 0.85 || lavalinkLoad >= 0.85);
     const sample = {
       timestamp: now,
       status: highLoad ? "degraded" : "operational",
       players: Number(stats.players) || 0,
       playingPlayers: Number(stats.playingPlayers) || 0,
-      systemLoad: Number(cpu.systemLoad) || 0,
-      lavalinkLoad: Number(cpu.lavalinkLoad) || 0,
+      systemLoad: loadKnown ? systemLoad : null,
+      lavalinkLoad: loadKnown ? lavalinkLoad : null,
       memoryUsed: Number(memory.used) || 0,
       memoryReservable: Number(memory.reservable) || 0
     };
@@ -137,7 +147,7 @@ module.exports = async function handler(req, res) {
         await recordIncident(entry);
         await command("SET", "vl:alerts:high-load", String(now));
       }
-    } else if (previous && previous.status === "degraded") {
+    } else if (loadKnown && previous && previous.status === "degraded") {
       await recordIncident({
         id: "load-resolved-" + now,
         timestamp: now,
