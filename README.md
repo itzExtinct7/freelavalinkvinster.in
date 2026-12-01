@@ -24,14 +24,13 @@ Redeploy after changing environment variables. Never place `LAVALINK_PASSWORD` i
 
 ## Playback architecture
 
-The public browser Listen player has been removed. Lavalink encoded tracks are designed for a Lavalink client connected to a voice gateway, as used by Discord music bots; they are not browser audio URLs. A future website playback feature would need a backend Discord bot that joins a Discord voice channel and uses Lavalink to play audio there. That would play into Discord voice, not directly through the website speakers.
+The browser Listen player and connection tester are not part of the public site. Lavalink's normal encoded tracks are not browser audio URLs. Direct website playback would require a separate audio gateway that can receive/decode audio from the Lavalink server and stream it to browser clients (for example, over a browser-compatible media stream). This requires server-side integration with the Lavalink node or a custom audio-output plugin; the public Lavalink REST password alone is not sufficient to build it. No browser audio gateway is currently deployed.
 
 ## Deploy
 Upload/replace the project contents at the root of the GitHub repository, preserving the `api/` directory. Vercel should deploy automatically from the connected GitHub branch.
 
 ## Test
 - `/api/stats` should return HTTP 200 with public Lavalink v4 statistics.
-- `/api/search?q=never%20gonna%20give%20you%20up&source=youtube` should return a JSON object with `loadType` and `tracks`.
 
 Common errors:
 - HTTP 500 from either API: check `LAVALINK_PASSWORD` or `LAVALINK_REST_URL`.
@@ -40,9 +39,8 @@ The status dashboard continues to poll `/api/stats` every five seconds.
 
 ## Upgrade notes
 - `/api/stats` now also returns `node` (Lavalink version, JVM, sources, plugins) from `/v4/info`; the dashboard shows it under **Node details**. It follows `LAVALINK_REST_URL` (the old `LAVALINK_STATS_URL` override still works).
-- `/api/search` adds a best-effort rate limit (20 searches/min per IP per instance) and caches identical searches at the edge for 60 s.
 - Analytics now uses Vercel's built-in `/_vercel/insights/script.js` (enable Web Analytics in the Vercel project); the CDN-loaded scripts were removed.
-- `vercel.json` adds security headers and configures the connection tester.
+- `vercel.json` adds security headers and route configuration.
 
 ## Recent activity
 The dashboard keeps a 24-hour, per-minute history of playing players and a log of notable changes (node online/offline, big jumps in listeners) in the visitor's own browser (`localStorage`), recorded while the page is open. It is not shared between visitors; a site-wide history would need a store such as Vercel KV/Upstash plus a scheduled function.
