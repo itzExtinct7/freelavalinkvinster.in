@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Troubleshooting and answers for developers connecting Discord music bots to FreeLavalinkVinster.">
+  <title>Help Center — FreeLavalinkVinster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .help-hero{padding:clamp(54px,8vw,88px) 0 34px;max-width:900px}.help-hero h1{font-size:clamp(3rem,8vw,5.6rem)}
+    .help-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+    .help-index{position:sticky;top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .help-index b{display:block;margin-bottom:10px;font:600 .9rem "Space Grotesk",sans-serif}
+    .help-index a{display:block;padding:7px 0;color:var(--muted);font-size:.88rem;text-decoration:none}
+    .help-index a:hover{color:var(--blue)}
+    .help-topic{padding:24px 0;border-top:1px solid rgba(147,162,173,.15);scroll-margin-top:20px}
+    .help-topic h2{font-size:1.45rem;margin:0 0 9px}.help-topic p{color:var(--muted);line-height:1.8;margin:8px 0}
+    .help-topic pre{margin:12px 0}.help-topic code{overflow-wrap:anywhere}
+    .help-faq{border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:10px 0;overflow:hidden}
+    .help-faq summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style-position:inside}
+    .help-faq p{padding:0 18px 16px;margin:0;color:var(--muted);line-height:1.75}
+    .help-alert{padding:15px 18px;border:1px solid rgba(199,243,107,.22);border-radius:12px;background:rgba(199,243,107,.045);color:#dce7db;line-height:1.7;margin:18px 0}
+    @media(max-width:760px){.help-layout{grid-template-columns:1fr}.help-index{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.help-index b{grid-column:1/-1}}
+  </style>
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="FreeLavalinkVinster home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/integrations">Integrations</a><a href="/analytics">Analytics</a><a href="/about">About</a></nav>
+  </header>
+  <main>
+    <section class="help-hero">
+      <p class="eyebrow">SUPPORT · TROUBLESHOOTING</p>
+      <h1>Let's get your bot connected.</h1>
+      <p class="sub">Find answers to common connection problems, configuration mistakes and Lavalink startup errors. Start with the connection guide if this is your first setup.</p>
+    </section>
+    <div class="help-alert"><strong>Before troubleshooting:</strong> check the <a href="/">live overview</a> and confirm the node is responding. This guide cannot confirm your individual bot's configuration or hosting network.</div>
+    <div class="help-layout">
+      <aside class="help-index"><b>On this page</b><a href="#first-checks">First checks</a><a href="#wrong-port">Port and TLS mismatch</a><a href="#auth">Authentication errors</a><a href="#not-ready">Node not ready</a><a href="#timeout">Timeouts and disconnects</a><a href="#track">Track loading issues</a><a href="#faq">Frequently asked</a></aside>
+      <div>
+        <section class="help-topic" id="first-checks">
+          <p class="section-kicker">01 / START HERE</p><h2>First checks</h2>
+          <p>Verify the host, port, password and secure setting against the current <a href="/docs">Developer Guide</a>. Make sure your bot is using a Lavalink v4-compatible client and that outbound connections to the selected endpoint are allowed by your bot host.</p>
+          <p>Restart your bot after changing environment variables. Log the selected host and port for debugging, but never print your Discord token or private credentials.</p>
+        </section>
+        <section class="help-topic" id="wrong-port">
+          <p class="section-kicker">02 / CONNECTION SETTINGS</p><h2>Port and TLS mismatch</h2>
+          <p>The published guide lists two connection profiles. Their port and TLS settings must stay paired:</p>
+          <pre><code>Secure:   port 443  · secure true
+Standard: port 9018 · secure false</code></pre>
+          <p>A common configuration mistake is enabling TLS on the non-TLS port, or disabling TLS on the secure endpoint. Check the settings together rather than changing only the port.</p>
+        </section>
+        <section class="help-topic" id="auth">
+          <p class="section-kicker">03 / AUTHENTICATION</p><h2>401 or 403 authentication errors</h2>
+          <p>These responses usually mean the request was not accepted. Check that your client sends the Lavalink password using the authentication field expected by its library, and that the value matches the current published connection guide.</p>
+          <p>Do not confuse the Lavalink node password with your Discord bot token. They are different credentials and should never be shared publicly.</p>
+        </section>
+        <section class="help-topic" id="not-ready">
+          <p class="section-kicker">04 / NODE INITIALIZATION</p><h2>“No Lavalink node is ready”</h2>
+          <p>This generally means your client has not established a usable node connection. Check the node connection logs first, then verify the host, port, TLS and password. If the node cannot complete its initial information request, player startup will not succeed.</p>
+          <p>Do not repeatedly create players while the node is still disconnected. Wait for the client to report a successful node connection, then retry.</p>
+        </section>
+        <section class="help-topic" id="timeout">
+          <p class="section-kicker">05 / NETWORK</p><h2>Connection timeouts or repeated disconnects</h2>
+          <p>Check whether the issue affects only your bot or whether the public status overview also shows a problem. Review outbound firewall rules, DNS resolution and network restrictions on your bot host. A timeout alone does not identify which part of the route failed.</p>
+          <p>If the public node appears healthy but only your bot cannot connect, compare its network and configuration with a known-good client setup.</p>
+        </section>
+        <section class="help-topic" id="track">
+          <p class="section-kicker">06 / TRACKS AND PLAYBACK</p><h2>Search works, but a track will not play</h2>
+          <p>Separate track loading from Discord voice connection. Check the Lavalink response for a load type or exception, verify the requested source is available on the node, and confirm your bot has successfully joined the intended voice channel.</p>
+          <p>Different client libraries expose load results and errors differently. Consult your library's documentation for the exact event and error fields.</p>
+        </section>
+        <section class="help-topic" id="faq">
+          <p class="section-kicker">07 / QUICK ANSWERS</p><h2>Frequently asked questions</h2>
+          <details class="help-faq"><summary>Is this a Discord bot hosting service?</summary><p>No. FreeLavalinkVinster provides a public Lavalink node project. You still need to host and operate your own Discord bot.</p></details>
+          <details class="help-faq"><summary>Does free access mean unlimited players?</summary><p>No player limit or unlimited capacity is promised by this help page. Capacity and availability can vary.</p></details>
+          <details class="help-faq"><summary>Can I use any Lavalink client library?</summary><p>Use a client that supports the Lavalink version and connection method you are targeting. Configuration property names differ between libraries; follow that library's documentation.</p></details>
+          <details class="help-faq"><summary>Where can I find the connection details?</summary><p>See the <a href="/docs">Developer Guide</a>. Always use the values currently published there.</p></details>
+          <details class="help-faq"><summary>Why does a track fail to load?</summary><p>Possible causes include an unavailable source, an unsupported query, a node-side load exception or a bot/client issue. Inspect the actual Lavalink load response before assuming the node is offline.</p></details>
+        </section>
+        <section class="content-card">
+          <div class="section-kicker">STILL STUCK?</div><h2>Bring the useful logs.</h2>
+          <p class="lede">When asking for help, include the error message, client library and version, connection profile (secure or standard), and the approximate time of the failure. Remove passwords, bot tokens, user IDs and other private information first.</p>
+          <a href="/docs">Review the Developer Guide →</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><span>Sound that never stands still. Vinster Lavalink.</span><nav class="footer-links"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/integrations">Integrations</a><a href="/about">About</a></nav><span>Help Center · FreeLavalinkVinster</span></footer>
+</div>
+</body>
+</html>
