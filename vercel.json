@@ -12,12 +12,27 @@
     },
     "api/decode.js": {
       "maxDuration": 10
+    },
+    "api/collect.js": {
+      "maxDuration": 20
     }
   },
   "rewrites": [
     {
       "source": "/player",
       "destination": "/player.html"
+    },
+    {
+      "source": "/docs",
+      "destination": "/docs.html"
+    },
+    {
+      "source": "/analytics",
+      "destination": "/analytics.html"
+    },
+    {
+      "source": "/incidents",
+      "destination": "/incidents.html"
     }
   ],
   "headers": [
@@ -42,5 +57,14 @@
         }
       ]
     }
-  ]
+  ],
+  "schedules": {
+    "node-health-snapshot": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/collect",
+      "requestMethod": "GET",
+      "timezone": "Asia/Kolkata",
+      "jitter": 15
+    }
+  }
 }
