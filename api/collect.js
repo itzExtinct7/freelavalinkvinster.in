@@ -1,5 +1,5 @@
 const {
-  HISTORY_KEY, LAST_KEY, configured, command, addIncident, notifyDiscord
+  HISTORY_KEY, LAST_KEY, configured, command
 } = require("./_store");
 
 const REST = (process.env.LAVALINK_REST_URL || "https://freelavalinkvinster.in").replace(/\/+$/, "");
@@ -20,12 +20,6 @@ async function getStats() {
 function parseLast(raw) {
   if (!raw) return null;
   try { return typeof raw === "string" ? JSON.parse(raw) : raw; } catch { return null; }
-}
-
-async function recordIncident(entry) {
-  await addIncident(entry);
-  try { await notifyDiscord(entry); }
-  catch (error) { console.error("Discord notification failed:", error.message); }
 }
 
 module.exports = async function handler(req, res) {
@@ -62,18 +56,6 @@ module.exports = async function handler(req, res) {
   if (upstreamError) {
     const message = String(upstreamError.message || "Unknown upstream error").slice(0, 300);
     console.error("Lavalink check failed:", message);
-
-    if (previous && previous.online === true) {
-      await recordIncident({
-        id: "outage-" + now,
-        timestamp: now,
-        title: "Node connection issue detected",
-        message: "The Lavalink statistics endpoint could not be reached: " + message,
-        status: "investigating",
-        impact: "major",
-        source: "monitor"
-      });
-    }
 
     await command("ZADD", HISTORY_KEY, String(now), JSON.stringify({
       timestamp: now,
@@ -115,47 +97,6 @@ module.exports = async function handler(req, res) {
 
     await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(sample));
     await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - RETENTION_MS));
-
-    if (previous && previous.online === false && previous.seenOnline === true) {
-      await recordIncident({
-        id: "recovered-" + now,
-        timestamp: now,
-        title: "Node connection restored",
-        message: "The Lavalink statistics endpoint is responding again.",
-        status: "resolved",
-        impact: "major",
-        source: "monitor"
-      });
-    }
-
-    if (highLoad) {
-      const lastAlert = Number(await command("GET", "vl:alerts:high-load")) || 0;
-      if (now - lastAlert >= 60 * 60 * 1000) {
-        const entry = {
-          id: "load-" + now,
-          timestamp: now,
-          title: "High resource load detected",
-          message: "Lavalink process load is " + Math.round(sample.lavalinkLoad * 100) +
-            "% and system load is " + Math.round(sample.systemLoad * 100) +
-            "%. This alert is rate-limited to once per hour.",
-          status: "monitoring",
-          impact: "minor",
-          source: "monitor"
-        };
-        await recordIncident(entry);
-        await command("SET", "vl:alerts:high-load", String(now));
-      }
-    } else if (loadKnown && previous && previous.status === "degraded") {
-      await recordIncident({
-        id: "load-resolved-" + now,
-        timestamp: now,
-        title: "Resource load back to normal",
-        message: "Lavalink and system CPU usage have returned below the high-load threshold.",
-        status: "resolved",
-        impact: "minor",
-        source: "monitor"
-      });
-    }
 
     await command("SET", LAST_KEY, JSON.stringify({
       status: sample.status,
