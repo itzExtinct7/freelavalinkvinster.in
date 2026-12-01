@@ -43,14 +43,12 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Analytics storage is not configured" });
   }
 
-  const executionId = String(req.headers["ce-id"] || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
-  if (executionId) {
-    const claimed = await command("SET", "vl:schedule:run:" + executionId, "1", "NX", "EX", "86400");
-    if (claimed !== "OK") return res.status(200).json({ ok: true, duplicate: true });
-  }
-
-  const scheduledAt = Date.parse(req.headers["ce-vssscheduledat"] || "");
-  const now = Number.isFinite(scheduledAt) ? scheduledAt : Date.now();
+  // Vercel Cron sends a normal GET with Authorization; it does not send CloudEvents IDs.
+  // Use the UTC day as the idempotency key for the Hobby daily schedule.
+  const now = Date.now();
+  const dayKey = new Date(now).toISOString().slice(0, 10);
+  const claimed = await command("SET", "vl:schedule:run:" + dayKey, "1", "NX", "EX", "172800");
+  if (claimed !== "OK") return res.status(200).json({ ok: true, duplicate: true });
   const previous = parseLast(await command("GET", LAST_KEY));
 
   let stats;
