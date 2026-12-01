@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Developer connection guide for Vinster Lavalink.">
+  <title>Developer Guide — Vinster Lavalink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/analytics">Analytics</a><a href="/incidents">Incidents</a></nav>
+  </header>
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">DEVELOPER RESOURCES</p>
+      <h1>Connect your bot.</h1>
+      <p class="sub">A quick guide to connecting a Discord music bot to a Lavalink v4 node and understanding the public status APIs.</p>
+    </section>
+
+    <section class="content-card">
+      <div class="section-kicker">01 / CONNECTION DETAILS</div>
+      <h2>Get your node credentials</h2>
+      <p class="lede">Your bot needs the WebSocket host, port, password and TLS setting supplied by the node operator. These details are intentionally not published on the public status page.</p>
+      <div class="credential-grid">
+        <div><span>WebSocket host</span><strong>Provided by node operator</strong></div>
+        <div><span>Port</span><strong>Provided by node operator</strong></div>
+        <div><span>Password</span><strong>Private credential</strong></div>
+        <div><span>Transport</span><strong>Use the supplied TLS setting</strong></div>
+      </div>
+      <p class="callout"><strong>Important:</strong> The dashboard's REST API address is not a substitute for your bot's WebSocket connection details. Do not assume port 443 or TLS is correct unless those details were explicitly supplied.</p>
+    </section>
+
+    <section class="content-card">
+      <div class="section-kicker">02 / ENVIRONMENT VARIABLES</div>
+      <h2>Keep credentials out of source code</h2>
+      <p class="lede">Store connection settings as environment variables on the machine hosting your bot. Never commit the password to GitHub or put it in browser-side JavaScript.</p>
+      <div class="code-head"><span>Example .env values</span><button class="copy-btn" data-copy="envSnippet" type="button">Copy</button></div>
+      <pre id="envSnippet"><code>LAVALINK_HOST=your-node-host
+LAVALINK_PORT=your-node-port
+LAVALINK_PASSWORD=your-private-password
+LAVALINK_SECURE=true</code></pre>
+      <p class="note">Set <code>LAVALINK_SECURE</code> to <code>true</code> only when the supplied endpoint uses TLS/WSS.</p>
+    </section>
+
+    <section class="content-card">
+      <div class="section-kicker">03 / CLIENT CONFIGURATION</div>
+      <h2>Map the values into your Lavalink client</h2>
+      <p class="lede">Client libraries use slightly different option names. This neutral JavaScript object shows the values to pass into your library's node configuration.</p>
+      <div class="code-head"><span>JavaScript settings</span><button class="copy-btn" data-copy="jsSnippet" type="button">Copy</button></div>
+      <pre id="jsSnippet"><code>const nodeConfig = {
+  host: process.env.LAVALINK_HOST,
+  port: Number(process.env.LAVALINK_PORT),
+  password: process.env.LAVALINK_PASSWORD,
+  secure: process.env.LAVALINK_SECURE === "true"
+};
+
+// Pass nodeConfig into the node configuration
+// expected by your Lavalink client library.</code></pre>
+      <p class="callout">Your library may call the password field <code>authorization</code>, <code>password</code> or something else. Follow that library's current documentation.</p>
+    </section>
+
+    <section class="content-card">
+      <div class="section-kicker">04 / PUBLIC STATUS API</div>
+      <h2>Read node status without exposing credentials</h2>
+      <p class="lede">These endpoints are served by this website. They return public monitoring data and do not expose your Lavalink password or private player sessions.</p>
+      <div class="endpoint-list">
+        <div><code>GET /api/stats</code><span>Live node statistics and node metadata.</span></div>
+        <div><code>GET /api/history?range=24h</code><span>Shared historical samples. Use <code>7d</code> or <code>30d</code> for longer ranges.</span></div>
+        <div><code>GET /api/incidents</code><span>Public incident and maintenance history.</span></div>
+      </div>
+      <p class="note">The REST base used by the status service is configured server-side with <code>LAVALINK_REST_URL</code>. The public status proxy is <code>https://freelavalinkvinster.in/api/stats</code>.</p>
+    </section>
+  </main>
+  <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Developer guide · Lavalink v4</span></footer>
+</div>
+<script>
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const target = document.getElementById(button.dataset.copy);
+    if (!target) return;
+    try {
+      await navigator.clipboard.writeText(target.innerText);
+      button.textContent = "Copied";
+      setTimeout(() => button.textContent = "Copy", 1400);
+    } catch { button.textContent = "Copy unavailable"; }
+  });
+});
+</script>
+</body>
+</html>
