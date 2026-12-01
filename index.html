@@ -39,6 +39,12 @@
    <div><dt>Response time</dt><dd id="ping">—</dd></div>
   </dl>
 
+  <section class="block" id="nowPlaying" aria-labelledby="nowPlayingTitle">
+   <div class="activity-heading"><div><h2 id="nowPlayingTitle">Now playing</h2><p class="lede">Illustrative activity based on the live playing-player count. Song titles are simulated, not detected from Lavalink.</p></div><span class="simulated-label">SIMULATED</span></div>
+   <div class="activity-summary"><strong id="simPlayingCount">0</strong><span>simulated entries · <span id="simSourceCount">0</span> actual playing players</span></div>
+   <ul class="now-playing-list" id="nowPlayingList" aria-live="off"><li class="activity-empty">Waiting for Lavalink statistics…</li></ul>
+  </section>
+
   <section class="block" aria-labelledby="actTitle">
    <h2 id="actTitle">Recent activity</h2>
    <p class="lede">Listening over the last 24 hours, plus what changed lately. Saved in this browser while the page is open.</p>
@@ -96,6 +102,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js"></script>\n<script src="activity.js"></script>
 </body>
 </html>
