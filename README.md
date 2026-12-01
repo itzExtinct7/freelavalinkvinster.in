@@ -1,10 +1,8 @@
-# Vinster Lavalink Status + Browser Player — Vercel
+# Vinster Lavalink Status Website — Vercel
 
 ## Project contents
 - `index.html`, `style.css`, `app.js`, `config.js`: existing node-status dashboard
-- `player.html`, `player.css`, `player.js`: browser music-player interface at `/player`
 - `api/stats.js`: authenticated Vercel function for Lavalink v4 node statistics
-- `api/search.js`: authenticated Vercel function for Lavalink v4 track search
 - `vercel.json`: Vercel function and route configuration
 
 ## Required Vercel environment variables
@@ -24,15 +22,9 @@ Each optional value should be the exact prefix expected by your installed Lavali
 
 Redeploy after changing environment variables. Never place `LAVALINK_PASSWORD` in frontend JavaScript, HTML, or Git.
 
-## Important: how browser playback works
-Lavalink's `/v4/loadtracks` endpoint resolves tracks and returns metadata/encoded track payloads for Lavalink player sessions. Its normal encoded audio playback is designed for a Discord voice connection; the encoded track returned by `/v4/loadtracks` is **not** a browser audio URL. This site therefore uses Lavalink for authenticated track search/resolution, then hands supported provider URLs to their official browser embeds (YouTube, SoundCloud, Spotify, Apple Music, and Deezer; Yandex Music when its URL contains an album/track pair). Direct audio URLs can be played by the browser's native audio element.
+## Playback architecture
 
-This is not a raw-audio relay from Lavalink. Provider embeds are delivered by their respective providers, not by your Lavalink node. Some tracks/providers may not allow embedding, may require login, region availability, cookies, or may block playback. Tracks without a recognized browser player show an Open Source link instead. A truly node-audio-to-browser player requires a separate audio streaming gateway/adapter and its own deployment/security design; simply sending a Lavalink encoded track to `<audio>` will not work.
-
-## Search behavior
-Built-in prefix mappings are: YouTube (`ytsearch:`), YouTube Music (`ytmsearch:`), and SoundCloud (`scsearch:`). Spotify, Apple Music, Deezer, and Yandex Music text search require the exact search prefix from the installed plugin to be set using the optional environment variables above. Full source URLs can be passed directly to Lavalink without a text-search prefix.
-
-`api/search.js` returns only track metadata required by the browser UI; it does not return the encoded Lavalink payload or the node password. It accepts GET requests and caps result lists and query lengths.
+The public browser Listen player has been removed. Lavalink encoded tracks are designed for a Lavalink client connected to a voice gateway, as used by Discord music bots; they are not browser audio URLs. A future website playback feature would need a backend Discord bot that joins a Discord voice channel and uses Lavalink to play audio there. That would play into Discord voice, not directly through the website speakers.
 
 ## Deploy
 Upload/replace the project contents at the root of the GitHub repository, preserving the `api/` directory. Vercel should deploy automatically from the connected GitHub branch.
@@ -40,13 +32,9 @@ Upload/replace the project contents at the root of the GitHub repository, preser
 ## Test
 - `/api/stats` should return HTTP 200 with public Lavalink v4 statistics.
 - `/api/search?q=never%20gonna%20give%20you%20up&source=youtube` should return a JSON object with `loadType` and `tracks`.
-- `/player` should load the browser player page.
 
 Common errors:
 - HTTP 500 from either API: check `LAVALINK_PASSWORD` or `LAVALINK_REST_URL`.
-- HTTP 502 on search: check node reachability and Lavalink password.
-- HTTP 400 for Spotify/Apple/Deezer/Yandex text search: configure the exact source prefix from the installed plugin, or paste a full track URL.
-- Search results that do not play in the page: the selected provider may not offer a browser embed for that URL or may block embedding.
 
 The status dashboard continues to poll `/api/stats` every five seconds.
 
@@ -54,7 +42,7 @@ The status dashboard continues to poll `/api/stats` every five seconds.
 - `/api/stats` now also returns `node` (Lavalink version, JVM, sources, plugins) from `/v4/info`; the dashboard shows it under **Node details**. It follows `LAVALINK_REST_URL` (the old `LAVALINK_STATS_URL` override still works).
 - `/api/search` adds a best-effort rate limit (20 searches/min per IP per instance) and caches identical searches at the edge for 60 s.
 - Analytics now uses Vercel's built-in `/_vercel/insights/script.js` (enable Web Analytics in the Vercel project); the CDN-loaded scripts were removed.
-- `vercel.json` adds security headers; the player remembers the last chosen source and `/` focuses the search box.
+- `vercel.json` adds security headers and configures the connection tester.
 
 ## Recent activity
 The dashboard keeps a 24-hour, per-minute history of playing players and a log of notable changes (node online/offline, big jumps in listeners) in the visitor's own browser (`localStorage`), recorded while the page is open. It is not shared between visitors; a site-wide history would need a store such as Vercel KV/Upstash plus a scheduled function.
@@ -63,7 +51,6 @@ The dashboard keeps a 24-hour, per-minute history of playing players and a log o
 | Site route | Lavalink v4 endpoint | Notes |
 |---|---|---|
 | `/api/stats` | `/v4/stats`, `/v4/info` | dashboard numbers + version, sources, plugins |
-| `/api/search` | `/v4/loadtracks` | text search or full URL |
 | `/api/decode?track=` | `/v4/decodetrack` | "Inspect an encoded track" box on `/player` |
 | `/api/routeplanner` | `/v4/routeplanner/status` | IP-rotation summary on the dashboard; IPs are never returned |
 
@@ -94,5 +81,5 @@ If your Vercel project is on Pro and you want 15-minute analytics, change the cr
 - `/docs`: developer connection guide. Your WebSocket host, port, password and TLS setting must be supplied to bot developers separately; the dashboard intentionally does not publish private credentials.
 - `/analytics`: site-wide player history and availability estimate from monitoring samples.
 - `GET /api/history?range=24h|7d|30d`: shared time-series data.
-- `GET /api/collect`: schedule target; requires `Authorization: Bearer <CRON_SECRET>`.
+- `GET /api/collect`: schedule target; requires `Authorization: Bearer <CRON_SECRET>`.\n- `POST /api/connection-check`: tests authenticated WebSocket handshakes on ports 443 and 9018.
 
