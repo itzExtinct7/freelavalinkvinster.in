@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Integration guide and configuration examples for connecting Discord music bots to FreeLavalinkVinster.">
+  <title>Integrations — FreeLavalinkVinster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .int-hero{padding:clamp(54px,8vw,88px) 0 34px;max-width:900px}.int-hero h1{font-size:clamp(3rem,8vw,5.6rem)}
+    .int-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+    .int-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(101,223,207,.035),transparent 65%),var(--panel)}
+    .int-card h3{font:600 1.12rem "Space Grotesk",sans-serif;margin:8px 0}.int-card p{color:var(--muted);line-height:1.7;margin:0}
+    .int-section{padding:32px 0;border-top:1px solid rgba(147,162,173,.15);scroll-margin-top:18px}
+    .int-section h2{font-size:1.6rem;margin:7px 0 10px}.int-section p{color:var(--muted);line-height:1.8}
+    .code-wrap{margin:16px 0 22px}.code-wrap pre{margin:0}.code-wrap .code-head{margin-bottom:8px}
+    .int-note{padding:15px 18px;border:1px solid rgba(199,243,107,.22);border-radius:12px;background:rgba(199,243,107,.045);color:#dce7db;line-height:1.7}
+    .step-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+    .step-list div{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+    .step-list b{display:block;color:var(--blue);font:700 .75rem "Space Grotesk",sans-serif;margin-bottom:9px}
+    .step-list strong{display:block;margin-bottom:6px}.step-list span{font-size:.88rem;color:var(--muted);line-height:1.65}
+    @media(max-width:700px){.int-grid,.step-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="inner-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="FreeLavalinkVinster home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+    <nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/help">Help Center</a><a href="/analytics">Analytics</a><a href="/about">About</a></nav>
+  </header>
+  <main>
+    <section class="int-hero">
+      <p class="eyebrow">BUILD · CONNECT · INTEGRATE</p>
+      <h1>Bring your bot to the node.</h1>
+      <p class="sub">A practical starting point for connecting a Discord music bot to FreeLavalinkVinster. Choose the connection profile, keep credentials outside your source code and adapt the node settings to the Lavalink client library you use.</p>
+    </section>
+    <div class="int-grid">
+      <article class="int-card"><span class="section-kicker">01 / CONNECTION</span><h3>Choose an endpoint</h3><p>Use the secure or standard profile exactly as published in the Developer Guide. Do not mix the port and TLS settings.</p></article>
+      <article class="int-card"><span class="section-kicker">02 / CLIENT</span><h3>Use a compatible library</h3><p>Your Discord bot needs a Lavalink-compatible client. The library controls its own node object shape, events and player methods.</p></article>
+      <article class="int-card"><span class="section-kicker">03 / SECRETS</span><h3>Keep credentials private</h3><p>Load the node password from environment variables or your host's secret manager. Never publish Discord tokens or private credentials.</p></article>
+      <article class="int-card"><span class="section-kicker">04 / DEBUGGING</span><h3>Verify before playback</h3><p>Wait for the client to report a successful node connection before creating players or loading tracks.</p></article>
+    </div>
+
+    <section class="int-section">
+      <p class="section-kicker">01 / CONNECTION PROFILE</p><h2>Use the published endpoint values</h2>
+      <p>The current Developer Guide lists these connection profiles. Check that page for the authoritative values if the service configuration changes.</p>
+      <div class="credential-grid">
+        <div><span>Secure endpoint</span><strong>Host: freelavalinkvinster.in</strong><strong>Port: 443 · TLS enabled</strong></div>
+        <div><span>Standard endpoint</span><strong>Host: freelavalinkvinster.in</strong><strong>Port: 9018 · TLS disabled</strong></div>
+      </div>
+      <p class="int-note"><strong>Important:</strong> Secure profile means <code>secure: true</code> with port <code>443</code>. Standard profile means <code>secure: false</code> with port <code>9018</code>. Password and connection details are maintained in the <a href="/docs">Developer Guide</a>.</p>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">02 / ENVIRONMENT SETUP</p><h2>Keep settings out of your source code</h2>
+      <p>For a Node.js bot, define the connection values in your deployment environment. This sample uses placeholders: replace them with the values from the Developer Guide and never commit a real password.</p>
+      <div class="code-wrap"><div class="code-head"><span>Example environment variables · secure profile</span><button class="copy-btn" data-copy="envExample" type="button">Copy</button></div><pre id="envExample"><code>LAVALINK_HOST=freelavalinkvinster.in
+LAVALINK_PORT=443
+LAVALINK_PASSWORD=YOUR_NODE_PASSWORD
+LAVALINK_SECURE=true</code></pre></div>
+      <div class="code-wrap"><div class="code-head"><span>Read values in Node.js</span><button class="copy-btn" data-copy="envRead" type="button">Copy</button></div><pre id="envRead"><code>const nodeSettings = {
+  host: process.env.LAVALINK_HOST,
+  port: Number(process.env.LAVALINK_PORT),
+  password: process.env.LAVALINK_PASSWORD,
+  secure: process.env.LAVALINK_SECURE === "true"
+};
+
+if (!nodeSettings.host || !nodeSettings.password || !nodeSettings.port) {
+  throw new Error("Lavalink environment variables are missing");
+}</code></pre></div>
+      <p class="int-note">This is a generic JavaScript settings object, not a complete client-library initialization. Adapt property names and setup calls to the library you selected.</p>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">03 / INTEGRATION WORKFLOW</p><h2>Connect in the right order</h2>
+      <div class="step-list">
+        <div><b>STEP 01</b><strong>Prepare your bot</strong><span>Set up your Discord application, bot runtime and a Lavalink-compatible client library.</span></div>
+        <div><b>STEP 02</b><strong>Configure the node</strong><span>Load the published host, port, password and TLS setting using your deployment secrets.</span></div>
+        <div><b>STEP 03</b><strong>Wait for readiness</strong><span>Handle the library's node-ready and node-error events before attempting player operations.</span></div>
+      </div>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">04 / CLIENT LIBRARIES</p><h2>Examples depend on your chosen library</h2>
+      <p>Lavalink clients do not all use identical configuration objects or event names. Some accept <code>password</code>, others expose an <code>authorization</code> field; player creation and track loading APIs also differ. Avoid copying an example written for a different library version.</p>
+      <div class="int-grid">
+        <article class="int-card"><h3>JavaScript / TypeScript</h3><p>Use a Lavalink client package compatible with your bot framework and the Lavalink v4 protocol. Check its official documentation for node configuration and readiness events.</p></article>
+        <article class="int-card"><h3>Python</h3><p>Choose a Python Lavalink client that supports the protocol and Discord library version used by your bot. Follow its own setup guide for connection and player lifecycle.</p></article>
+      </div>
+      <p class="int-note">No library-specific copy-paste snippet is included here until its exact package and version are confirmed. That avoids publishing code with invented imports, event names or constructor options.</p>
+    </section>
+
+    <section class="int-section">
+      <p class="section-kicker">05 / CHECK YOUR INTEGRATION</p><h2>Before you deploy</h2>
+      <div class="about-list">
+        <div><strong>Connection settings match</strong><p>Host, port, password and secure flag match one complete profile in the Developer Guide.</p></div>
+        <div><strong>Secrets are protected</strong><p>Node password and Discord bot token are stored as private environment variables.</p></div>
+        <div><strong>Readiness is handled</strong><p>Your bot waits for a connected/ready node before trying player actions.</p></div>
+        <div><strong>Errors are logged safely</strong><p>Logs include useful error details but redact credentials and private identifiers.</p></div>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div class="section-kicker">NEXT STEP</div><h2>Need help connecting?</h2>
+      <p class="lede">Read the connection reference or open the Help Center for port/TLS mismatches, authentication errors and node readiness troubleshooting.</p>
+      <a href="/docs">Developer Guide →</a> &nbsp; · &nbsp; <a href="/help">Help Center →</a>
+    </section>
+  </main>
+  <footer><span>Sound that never stands still. Vinster Lavalink.</span><nav class="footer-links"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/help">Help Center</a><a href="/about">About</a></nav><span>Integrations · FreeLavalinkVinster</span></footer>
+</div>
+<script>
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const target = document.getElementById(button.dataset.copy);
+    if (!target) return;
+    try { await navigator.clipboard.writeText(target.innerText); button.textContent = "Copied"; setTimeout(() => button.textContent = "Copy", 1400); }
+    catch { button.textContent = "Copy unavailable"; }
+  });
+});
+</script>
+</body>
+</html>
