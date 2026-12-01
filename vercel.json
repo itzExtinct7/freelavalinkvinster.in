@@ -58,13 +58,10 @@
       ]
     }
   ],
-  "schedules": {
-    "node-health-snapshot": {
-      "schedule": "*/15 * * * *",
+  "crons": [
+    {
       "path": "/api/collect",
-      "requestMethod": "GET",
-      "timezone": "Asia/Kolkata",
-      "jitter": 15
+      "schedule": "0 0 * * *"
     }
-  }
+  ]
 }
