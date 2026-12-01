@@ -150,3 +150,9 @@ pre code{font:inherit}
  .analytics-metrics{gap:8px}.analytics-metrics>div{padding:14px}
  .incident-entry-top{align-items:flex-start;flex-direction:column;gap:4px}
 }
+
+.footer-links{display:flex;flex-wrap:wrap;gap:14px}
+.footer-links a{color:var(--muted);text-decoration:none}
+.footer-links a:hover{color:var(--blue)}
+.inner-page .top .page-nav{flex-wrap:wrap;justify-content:flex-end;gap:8px 13px}
+@media(max-width:520px){.inner-page .top{align-items:flex-start;gap:12px}.inner-page .top .page-nav{max-width:190px}.inner-page .top .page-nav a{font-size:.74rem}}
