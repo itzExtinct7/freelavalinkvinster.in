@@ -100,7 +100,7 @@ pre code{font:inherit}
 .history-chart{height:270px;position:relative;width:100%}
 #historyChart{width:100%;height:100%;display:block}
 .chart-message{color:var(--muted);font-size:.86rem;margin:8px 0 0;min-height:1.4em}
-.analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.analytics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 .analytics-metrics>div{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
 .analytics-metrics dd{font-size:clamp(1.65rem,3vw,2.3rem);margin-top:8px}
 .analytics-metrics p{margin:7px 0 0;color:var(--muted);font-size:.78rem}
