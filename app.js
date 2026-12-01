@@ -7,21 +7,16 @@ let busy=false,hist=[],fails=0,last=null,lastAt=0,timer=null,state='init';
 try{hist=JSON.parse(sessionStorage.getItem(KEY)||'[]').slice(-MAX)}catch(e){}
 
 const num=n=>Number.isFinite(n)?Math.round(n).toLocaleString():'—';
-const pct=v=>Math.round(Math.min(1,Math.max(0,v))*100);
-const bytes=b=>{if(!Number.isFinite(b))return '—';const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return (i>1?b.toFixed(1):Math.round(b))+' '+u[i]};
 const dur=ms=>{let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
-const level=p=>p>90?'bad':p>70?'warn':'';
 
 function norm(j){
- const s=(j&&(j.stats||j.data||j))||{},c=s.cpu||{},m=s.memory||{},f=s.frameStats;
+ const s=(j&&(j.stats||j.data||j))||{},f=s.frameStats;
  return{players:+s.players||0,playing:+s.playingPlayers||0,uptime:+s.uptime||0,
-  cores:c.cores,sys:+c.systemLoad||0,lav:+c.lavalinkLoad||0,used:m.used,alloc:m.allocated,max:m.reservable,
   frames:f?{sent:+f.sent||0,nulled:+f.nulled||0,deficit:+f.deficit||0}:null,node:s.node||null};
 }
 function fake(){
  const t=Date.now()/1000,p=Math.round(40+25*Math.sin(t/40)+Math.random()*4);
- return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,cores:4,sys:.3+.08*Math.sin(t/30),lav:.12+p/400,
-  used:5.2e8,alloc:1.1e9,max:2e9,frames:{sent:p*3000,nulled:Math.round(Math.random()*20),deficit:-Math.round(Math.random()*40)},ping:38+Math.round(Math.random()*12)};
+ return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,frames:{sent:p*3000,nulled:Math.round(Math.random()*20),deficit:-Math.round(Math.random()*40)},ping:38+Math.round(Math.random()*12)};
 }
 const frameLoss=f=>f?(f.nulled+Math.max(0,f.deficit))/Math.max(1,f.sent):0;
 
@@ -49,7 +44,7 @@ const schedule=()=>{timer=setTimeout(poll,EVERY*Math.min(1+fails,3))};
 
 function apply(d){
  last=d;lastAt=Date.now();
- hist.push({p:d.playing,c:d.lav});hist=hist.slice(-MAX);
+ hist.push({p:d.playing});hist=hist.slice(-MAX);
  try{sessionStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
  const[s,why]=status(d);setState(s);
  $('headline').textContent=s==='ok'?'Node is online':'Node is under strain';
