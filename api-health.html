@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b12">
+<meta name="description" content="Live API health and response-time monitoring for FreeLavalinkVinster.">
+<title>API Health — Vinster Lavalink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="inner-page"><div class="wrap">
+<header class="top"><a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+<nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/integrations">Integrations</a><a href="/help">Help Center</a><a href="/analytics">Analytics</a><a href="/api-health" aria-current="page">API Health</a><a href="/about">About</a></nav></header>
+<main>
+<section class="page-hero"><p class="eyebrow">SERVICE MONITORING</p><h1>API health, at a glance.</h1><p class="sub">Live checks of the public monitoring endpoints, including response times and HTTP status. Checks refresh automatically every 30 seconds while this page is open.</p></section>
+<section class="content-card"><div class="health-summary">
+<div><div class="section-kicker">OVERALL API STATUS</div><h2 id="overallStatus" class="health-state">Checking…</h2><p class="note" id="lastChecked">Waiting for first check</p></div>
+<div class="health-summary-metrics"><div><dt>Average response</dt><dd id="avgLatency">—</dd></div><div><dt>Successful checks</dt><dd id="successCount">0 / 0</dd></div></div>
+</div></section>
+<section class="content-card"><div class="section-kicker">ENDPOINT MONITORING</div><h2>Endpoint status</h2><p class="lede">Each endpoint is checked independently. A response indicates that the endpoint is reachable; it does not guarantee bot playback.</p>
+<div id="endpointList" class="health-endpoints" aria-live="polite"><p class="note">Running initial checks…</p></div></section>
+<section class="content-card"><div class="section-kicker">RECENT PERFORMANCE</div><h2>Response-time history</h2><p class="lede">Response times measured by this page in your current browser session. This history is not a server-wide uptime record.</p>
+<div class="health-chart"><canvas id="latencyChart" aria-label="Recent API response time chart"></canvas></div><p class="note" id="historyNote">Waiting for measurements…</p></section>
+<section class="content-card"><div class="section-kicker">MONITORING DETAILS</div><h2>What these checks mean</h2><p class="lede">The monitor requests the public stats, historical analytics and route-planner summary endpoints. HTTP errors and network failures are shown separately. Historical analytics may report that storage is not configured; that is a configuration state, not necessarily an API outage.</p><p class="note">Refresh interval: 30 seconds · Checks run only while this page is open.</p></section>
+</main><footer><span>Sound that never stands still. Vinster Lavalink.</span><span>API Health · Live endpoint checks</span></footer>
+</div><script src="/api-health.js"></script></body></html>
