@@ -84,8 +84,7 @@ module.exports = async function handler(req, res) {
   const reference = crypto.randomUUID();
   const fields = [
     { name: "Category", value: category, inline: true },
-    { name: "Reference", value: reference, inline: true },
-    { name: "Description", value: description.slice(0, 1024), inline: false }
+    { name: "Reference", value: reference, inline: true }
   ];
   if (discord) fields.push({ name: "Discord username", value: discord.slice(0, 80), inline: true });
 
@@ -99,6 +98,7 @@ module.exports = async function handler(req, res) {
         embeds: [{
           title: title.slice(0, 256),
           color: 13033323,
+          description: description.slice(0, 2000),
           fields,
           timestamp: new Date().toISOString(),
           footer: { text: "Developer Feedback" }
