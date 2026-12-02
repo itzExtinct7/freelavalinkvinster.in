@@ -172,3 +172,18 @@ pre{border-color:#263747;background:#080e16;border-radius:14px}
 footer{margin-top:24px;border-color:rgba(147,162,173,.14);line-height:1.8}
 @media(max-width:760px){.hero{padding-top:48px}.vitals{padding:8px 14px}.vitals div{padding:16px 10px 16px 0}.frames>div{padding:17px}}
 @media(max-width:520px){.top{align-items:flex-start}.actions{gap:7px}.refresh{padding:6px 10px}.pill{padding:6px 9px}.hero h1{font-size:clamp(2.6rem,13vw,4rem)}}
+
+
+/* Contact section */
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.contact-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(101,223,207,.035),transparent 55%),var(--panel);text-decoration:none;transition:transform .2s,border-color .2s}
+.contact-card:hover{transform:translateY(-2px);border-color:var(--blue)}
+.contact-label{color:var(--blue);font-size:.68rem;font-weight:700;letter-spacing:.13em}
+.contact-card strong,.discord-status strong{font-family:"Space Grotesk",sans-serif;font-size:1.12rem;letter-spacing:-.025em}
+.contact-card>span:last-child{color:var(--muted);font-size:.88rem}
+.discord-status{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:14px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.discord-status>div{min-width:0}
+.discord-status strong{display:block;margin-top:5px}
+.discord-status p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.discord-status img{display:block;width:min(100%,440px);height:auto;border-radius:10px}
+@media(max-width:600px){.contact-grid{grid-template-columns:1fr}.discord-status{align-items:flex-start;flex-direction:column}.discord-status img{width:100%}}
