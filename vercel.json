@@ -13,6 +13,10 @@
   },
   "rewrites": [
     {
+      "source": "/feedback",
+      "destination": "/feedback.html"
+    },
+    {
       "source": "/api-health",
       "destination": "/api-health.html"
     },
