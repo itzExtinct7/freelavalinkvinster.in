@@ -187,3 +187,21 @@ footer{margin-top:24px;border-color:rgba(147,162,173,.14);line-height:1.8}
 .discord-status p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
 .discord-status img{display:block;width:min(100%,440px);height:auto;border-radius:10px}
 @media(max-width:600px){.contact-grid{grid-template-columns:1fr}.discord-status{align-items:flex-start;flex-direction:column}.discord-status img{width:100%}}
+
+
+/* API health page */
+.health-summary{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.health-state{margin:8px 0 4px;font:700 clamp(1.6rem,4vw,2.4rem) "Space Grotesk",sans-serif;letter-spacing:-.05em}
+.health-state.good{color:var(--ok)}.health-state.warn{color:var(--warn)}.health-state.bad{color:var(--bad)}
+.health-summary-metrics{display:flex;gap:26px}.health-summary-metrics dd{font:650 1.65rem "Space Grotesk",sans-serif;margin-top:6px}
+.health-endpoints{display:grid;gap:0;margin-top:20px}
+.health-endpoint{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.health-endpoint strong{font-weight:650}.health-endpoint p{margin:5px 0 0;color:var(--muted);font-size:.86rem;line-height:1.6}
+.health-endpoint-meta{display:flex;align-items:flex-end;flex-direction:column;gap:7px;flex-shrink:0}
+.health-endpoint-meta>strong{font-size:.88rem;font-variant-numeric:tabular-nums}
+.health-badge{padding:4px 9px;border:1px solid var(--line);border-radius:99px;font-size:.73rem;font-weight:700;white-space:nowrap}
+.health-badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.health-badge.down{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.health-badge.config,.health-badge.pending{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.health-chart{height:190px;margin-top:20px}.health-chart canvas{width:100%;height:100%;display:block}
+@media(max-width:600px){.health-summary{align-items:flex-start;flex-direction:column}.health-summary-metrics{width:100%;justify-content:space-between}.health-endpoint{align-items:flex-start}.health-endpoint-meta{align-items:flex-end}}
