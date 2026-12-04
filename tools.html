@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b11"><meta name="description" content="Developer tools for Vinster Lavalink: API explorer, connection profile builder, service checks and sampled incident history.">
+<title>Developer Tools — Vinster Lavalink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.tools-hero{padding:clamp(48px,8vw,82px) 0 28px}.tools-hero h1{font-size:clamp(2.8rem,7vw,5rem)}
+.tools-search{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;margin:18px 0 24px}
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tool-card{min-width:0;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);scroll-margin-top:20px}
+.tool-card h2{margin:8px 0 8px}.tool-card p{color:var(--muted);line-height:1.7}
+.tool-card.wide{grid-column:1/-1}
+.tool-kicker{color:var(--blue);font-size:.7rem;font-weight:700;letter-spacing:.13em}
+.tool-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.tool-button{font:inherit;font-weight:650;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px;cursor:pointer}
+.tool-button.primary{background:var(--blue);color:#11180c;border-color:var(--blue)}
+.tool-button:disabled{opacity:.55;cursor:wait}
+.tool-output{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);color:var(--muted);font-size:.88rem;overflow-wrap:anywhere;min-height:48px}
+.tool-output pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+.tool-status{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tool-status:last-child{border:0}.tool-status i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.tool-status[data-state=ok] i{background:var(--ok)}.tool-status[data-state=bad] i{background:var(--bad)}
+.tool-status small{margin-left:auto;color:var(--muted)}
+.tool-field{display:grid;gap:6px;margin:12px 0}.tool-field label{font-size:.86rem;color:var(--muted)}
+.tool-field input,.tool-field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
+.tool-note{font-size:.82rem!important}.tool-list{padding-left:20px;color:var(--muted);line-height:1.8}
+.tool-hidden{display:none!important}
+#toolResults{display:grid;gap:8px}.tool-result{padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}.tool-result:hover{border-color:var(--blue)}
+@media(max-width:700px){.tools-grid{grid-template-columns:1fr}.tool-card.wide{grid-column:auto}}
+</style>
+</head>
+<body class="inner-page"><div class="wrap">
+<header class="top"><a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+<nav class="page-nav"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/integrations">Integrations</a><a href="/help">Help Center</a><a href="/analytics">Analytics</a><a href="/api-health">API Health</a><a href="/tools" aria-current="page">Developer tools</a><a href="/feedback">Feedback</a><a href="/about">About</a></nav></header>
+<main>
+<section class="tools-hero"><p class="eyebrow">BUILT FOR NODE DEVELOPERS</p><h1>Developer tools.</h1><p class="sub">Explore the public monitoring API, check service endpoints, build a connection profile and review recorded monitoring samples.</p>
+<input class="tools-search" id="toolSearch" type="search" placeholder="Search tools and resources…" aria-label="Search developer tools"><div id="toolResults" aria-live="polite"></div></section>
+<div class="tools-grid">
+<section class="tool-card" data-search="component status health endpoint monitor stats history routeplanner"><span class="tool-kicker">01 / COMPONENT STATUS</span><h2>Service checks</h2><p>Check each public monitoring endpoint from this browser. A successful response confirms endpoint reachability, not bot playback.</p><div id="componentChecks"><p class="tool-note">Checks have not run yet.</p></div><div class="tool-actions"><button class="tool-button primary" id="runChecks">Run checks</button></div></section>
+<section class="tool-card" data-search="api explorer read only endpoints json stats history routeplanner"><span class="tool-kicker">02 / API EXPLORER</span><h2>Explore the public API</h2><p>Run read-only GET requests against the site's documented public monitoring endpoints and inspect the JSON response.</p><div class="tool-field"><label for="endpointSelect">Endpoint</label><select id="endpointSelect"><option value="/api/stats">GET /api/stats — live node stats</option><option value="/api/history?range=24h">GET /api/history?range=24h — historical samples</option><option value="/api/routeplanner">GET /api/routeplanner — route planner summary</option></select></div><div class="tool-actions"><button class="tool-button primary" id="runEndpoint">Send GET request</button></div><div class="tool-output" id="apiOutput" aria-live="polite">Response will appear here.</div></section>
+<section class="tool-card" data-search="configuration generator connection profile host port tls password json node settings"><span class="tool-kicker">03 / CONNECTION PROFILE</span><h2>Build a connection profile</h2><p>Create a generic JSON connection object. Adapt the field names to the Lavalink client library you use; this is not a library-specific config.</p>
+<div class="tool-field"><label for="hostInput">Host</label><input id="hostInput" value="freelavalinkvinster.in" autocomplete="off"></div>
+<div class="tool-field"><label for="portInput">Port</label><select id="portInput"><option value="443">443 — secure WebSocket</option><option value="9018">9018 — standard connection</option></select></div>
+<div class="tool-field"><label for="passwordInput">Password placeholder</label><input id="passwordInput" value="YOUR_LAVALINK_PASSWORD" autocomplete="off"></div>
+<div class="tool-actions"><button class="tool-button primary" id="generateConfig">Generate JSON</button><button class="tool-button" id="copyConfig">Copy JSON</button></div><div class="tool-output"><pre id="configOutput">{
+  "host": "freelavalinkvinster.in",
+  "port": 443,
+  "secure": true,
+  "password": "YOUR_LAVALINK_PASSWORD"
+}</pre></div><p class="tool-note">Never paste a real password into a public repository or frontend code. Store credentials in server-side environment variables.</p></section>
+<section class="tool-card" data-search="incident history outages daily samples historical analytics"><span class="tool-kicker">04 / INCIDENT HISTORY</span><h2>Recorded service samples</h2><p>Review outage or degraded samples from historical analytics. The collector runs on a schedule, so this is not a complete incident log or continuous uptime record.</p><div class="tool-field"><label for="historyRange">Time range</label><select id="historyRange"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div><div class="tool-actions"><button class="tool-button primary" id="loadIncidents">Load recorded samples</button></div><div class="tool-output" id="incidentOutput" aria-live="polite">Historical samples will appear here.</div></section>
+<section class="tool-card wide" data-search="changelog release notes project notes improvements updates"><span class="tool-kicker">05 / PROJECT NOTES</span><h2>What this site provides</h2><p>These are current capabilities, not a dated release history.</p><ul class="tool-list"><li>Live node statistics through the server-side monitoring API.</li><li>Historical player samples when the scheduled collector and storage are configured.</li><li>Browser-session API health checks and developer documentation.</li><li>Feedback submissions routed through the site's server-side handler.</li><li>Read-only API inspection and connection-profile generation on this page.</li></ul><p class="tool-note">No release dates or version history are claimed here because a verified changelog was not present in the repository.</p></section>
+<section class="tool-card wide" data-search="global search documentation integrations help analytics api health feedback"><span class="tool-kicker">06 / QUICK LINKS</span><h2>Find a resource</h2><p>Jump directly to a project resource.</p><div class="tool-actions"><a class="tool-button" href="/docs">Developer guide</a><a class="tool-button" href="/integrations">Integrations</a><a class="tool-button" href="/help">Help Center</a><a class="tool-button" href="/analytics">Analytics</a><a class="tool-button" href="/api-health">API Health</a><a class="tool-button" href="/feedback">Feedback</a></div></section>
+</div>
+</main>
+<footer><span>Sound that never stands still. Vinster Lavalink.</span><nav class="footer-links"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/analytics">Analytics</a><a href="/api-health">API Health</a><a href="/tools">Developer tools</a><a href="/about">About</a></nav></footer>
+</div><script src="/tools.js"></script></body></html>
