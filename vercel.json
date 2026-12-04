@@ -39,10 +39,6 @@
     {
       "source": "/integrations",
       "destination": "/integrations.html"
-    },
-    {
-      "source": "/tools",
-      "destination": "/tools.html"
     }
   ],
   "headers": [
