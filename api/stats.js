@@ -34,20 +34,27 @@ module.exports = async function handler(req, res) {
       getJson(`${REST}/v4/info`, 6000).catch(() => null) // node info is optional
     ]);
 
-    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10");
-    return res.status(200).json({
-      players: stats.players,
-      playingPlayers: stats.playingPlayers,
-      uptime: stats.uptime,
-      frameStats: stats.frameStats ?? null,
-      node: info ? {
-        version: (info.version && info.version.semver) || null,
-        jvm: info.jvm || null,
-        lavaplayer: info.lavaplayer || null,
-        sources: Array.isArray(info.sourceManagers) ? info.sourceManagers.map(String) : [],
-        plugins: Array.isArray(info.plugins) ? info.plugins.map((p) => ({ name: String(p.name), version: String(p.version) })) : []
-      } : null
-    });
+    const totalPlayers = Number(stats.players) || 0;
+    return res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10"),
+      res.status(200).json({
+        // Lavalink v4's players count is the number of active player instances on this node.
+        // Expose it as totalConnections for dashboards that want a connected-player count.
+        totalConnections: totalPlayers,
+        totalPlayers,
+        players: totalPlayers,
+        playingPlayers: Number(stats.playingPlayers) || 0,
+        uptime: stats.uptime,
+        cpu: stats.cpu ?? null,
+        memory: stats.memory ?? null,
+        frameStats: stats.frameStats ?? null,
+        node: info ? {
+          version: (info.version && info.version.semver) || null,
+          jvm: info.jvm || null,
+          lavaplayer: info.lavaplayer || null,
+          sources: Array.isArray(info.sourceManagers) ? info.sourceManagers.map(String) : [],
+          plugins: Array.isArray(info.plugins) ? info.plugins.map((p) => ({ name: String(p.name), version: String(p.version) })) : []
+        } : null
+      });
   } catch (error) {
     console.error("Lavalink stats request failed:", error.message);
     if (error.status) {
