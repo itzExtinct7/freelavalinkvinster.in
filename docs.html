@@ -101,10 +101,25 @@ LAVALINK_SECURE=false</code></pre>
       <h2>Public status endpoints</h2>
       <p class="lede">The status website provides read-only monitoring information. These endpoints are separate from the WebSocket connection used by your bot.</p>
       <div class="endpoint-list">
-        <div><code>GET https://status.freelavalinkvinster.in/api/stats</code><span>Current Lavalink statistics and node information.</span></div>
+        <div><code>GET https://status.freelavalinkvinster.in/api/stats</code><span>Current Lavalink statistics and node information, including <code>totalConnections</code>, <code>totalPlayers</code> and <code>playingPlayers</code>.</span></div>
         <div><code>GET https://status.freelavalinkvinster.in/api/history?range=24h</code><span>Historical monitoring samples. Use <code>7d</code> or <code>30d</code> for longer periods.</span></div>
       </div>
-      <p class="note">The status API is for monitoring and does not replace the Lavalink WebSocket connection. Your bot should connect using one of the node configurations shown above.</p>
+      <h3 style="margin-top:26px">Embeddable SVG badges</h3>
+      <p class="lede">Use these image endpoints in your README, bot listing or website. Each badge refreshes from the live node statistics.</p>
+      <div class="endpoint-list">
+        <div><code>GET /api/badge/status</code><span>Node online / unreachable status.</span></div>
+        <div><code>GET /api/badge/connections</code><span>Total active Lavalink player instances connected to the node.</span></div>
+        <div><code>GET /api/badge/players</code><span>Alias for the total active player count.</span></div>
+        <div><code>GET /api/badge/playing</code><span>Players currently playing audio.</span></div>
+        <div><code>GET /api/badge/uptime</code><span>Current Lavalink process uptime.</span></div>
+        <div><code>GET /api/badge/load</code><span>Lavalink CPU load, when reported by the node.</span></div>
+      </div>
+      <div class="code-head"><span>Markdown badge example</span><button class="copy-btn" data-copy="badgeSnippet" type="button">Copy</button></div>
+      <pre id="badgeSnippet"><code>![Node status](https://status.freelavalinkvinster.in/api/badge/status)
+![Connected players](https://status.freelavalinkvinster.in/api/badge/connections)
+![Playing players](https://status.freelavalinkvinster.in/api/badge/playing)
+![Uptime](https://status.freelavalinkvinster.in/api/badge/uptime)</code></pre>
+      <p class="note"><strong>Metric definition:</strong> <code>totalConnections</code> is the Lavalink v4 <code>players</code> count (active player instances). It is not the number of raw TCP or WebSocket connections, nor the number of Discord bot processes. The status API is for monitoring and does not replace the Lavalink WebSocket connection.</p>
     </section>
   </main>
   <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Developer documentation · Lavalink v4</span></footer>
