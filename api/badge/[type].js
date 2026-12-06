@@ -22,7 +22,7 @@ function svg(label, value, color) {
     <rect x="${left}" width="${right}" height="20" fill="${color}"/>
     <rect width="${width}" height="20" fill="url(#b)"/>
   </g>
-  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="11">
     <text x="${left / 2}" y="14">${label}</text>
     <text x="${left + right / 2}" y="14">${value}</text>
   </g>
@@ -69,12 +69,12 @@ module.exports = async function handler(req, res) {
     const playing = Number(stats.playingPlayers) || 0;
     const cpu = Number(stats.cpu && stats.cpu.lavalinkLoad);
     const badges = {
-      status: ["status", "online", "#84cc16"],
-      connections: ["connections", String(total), "#06b6d4"],
-      players: ["players", String(total), "#06b6d4"],
-      playing: ["playing", String(playing), "#06b6d4"],
-      uptime: ["uptime", formatUptime(stats.uptime), "#84cc16"],
-      load: ["load", Number.isFinite(cpu) ? `${Math.round(cpu * 100)}%` : "n/a", "#8b5cf6"]
+      status: ["🟢 NODE STATUS", "ONLINE", "#84cc16"],
+      connections: ["🎧 CONNECTED PLAYERS", String(total), "#06b6d4"],
+      players: ["🎵 TOTAL PLAYERS", String(total), "#06b6d4"],
+      playing: ["▶️ PLAYING NOW", String(playing), "#06b6d4"],
+      uptime: ["⏱️ NODE UPTIME", formatUptime(stats.uptime), "#84cc16"],
+      load: ["⚡ NODE LOAD", Number.isFinite(cpu) ? `${Math.round(cpu * 100)}%` : "n/a", "#8b5cf6"]
     };
     const [label, value, color] = badges[type];
     return res.status(200).end(svg(label, value, color));
