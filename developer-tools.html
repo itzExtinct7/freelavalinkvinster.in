@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b11">
+<meta name="description" content="Developer tools for the FreeLavalinkVinster public Lavalink v4 node: API explorer, response viewer and connection configuration builder.">
+<title>Developer Tools — FreeLavalinkVinster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="inner-page developer-tools">
+<div class="wrap">
+<header class="top"><a class="brand" href="/" aria-label="Vinster Lavalink home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a>
+<nav class="page-nav" aria-label="Main navigation"><a href="/">Overview</a><a href="/docs">Developer guide</a><a href="/integrations">Integrations</a><a href="/developer-tools" aria-current="page">Developer tools</a><a href="/analytics">Analytics</a><a href="/api-health">API health</a><a href="/help">Help</a></nav>
+</header>
+<main>
+<section class="page-hero devtools-hero"><p class="eyebrow">DEVELOPER WORKSPACE</p><h1>Build. Inspect. Connect.</h1><p class="sub">A practical workspace for checking the public API, inspecting real responses and preparing your Lavalink client configuration.</p><div class="devtools-meta"><span><i></i> Live API requests</span><span><i></i> No credentials requested</span><span><i></i> Read-only tools</span></div></section>
+<section class="content-card devtools-card">
+<div class="devtools-heading"><div><div class="section-kicker">01 / API EXPLORER</div><h2>Test public endpoints.</h2><p class="lede">Run a live GET request against a public site endpoint. Requests are sent from your browser to this website; the Lavalink password remains server-side.</p></div><button class="button-secondary" id="runAll" type="button">Run all checks</button></div>
+<div class="api-tool-list">
+<article class="api-tool" data-endpoint="/api/stats"><div class="api-tool-main"><span class="method">GET</span><div><h3>Node statistics</h3><code>/api/stats</code><p>Current players, uptime, CPU, memory and node information when provided by Lavalink.</p></div></div><button class="tool-run" type="button" data-run="/api/stats">Send request ↗</button></article>
+<article class="api-tool" data-endpoint="/api/routeplanner"><div class="api-tool-main"><span class="method">GET</span><div><h3>Route planner summary</h3><code>/api/routeplanner</code><p>Read-only summary of route-planner state. IP addresses are not exposed.</p></div></div><button class="tool-run" type="button" data-run="/api/routeplanner">Send request ↗</button></article>
+<article class="api-tool" data-endpoint="/api/history?range=24h"><div class="api-tool-main"><span class="method">GET</span><div><h3>Historical samples</h3><code>/api/history?range=24h</code><p>Shared monitoring samples, if the site's historical storage is configured.</p></div></div><button class="tool-run" type="button" data-run="/api/history?range=24h">Send request ↗</button></article>
+</div>
+<div class="response-head"><div><span class="section-kicker">RESPONSE INSPECTOR</span><strong id="responseTitle">Waiting for a request</strong></div><div class="response-actions"><span id="responseStatus" class="response-status idle">No request</span><button class="copy-btn" id="copyResponse" type="button" disabled>Copy JSON</button></div></div>
+<div class="response-meta" id="responseMeta">Choose an endpoint above to view its live response.</div>
+<pre class="json-viewer" aria-label="API response JSON"><code id="responseBody">{
+  "message": "Select an endpoint to begin."
+}</code></pre>
+</section>
+<section class="content-card devtools-card">
+<div class="section-kicker">02 / CONFIGURATION BUILDER</div><h2>Generate your node settings.</h2><p class="lede">Choose one of the documented connection profiles and copy a configuration snippet. The password is intentionally not prefilled; keep it in an environment variable.</p>
+<div class="config-controls"><label for="connectionProfile">Connection profile</label><select id="connectionProfile"><option value="secure">Secure WebSocket · port 443</option><option value="standard">Standard WebSocket · port 9018</option></select></div>
+<div class="config-grid">
+<article class="config-output"><div class="code-head"><span>JavaScript object</span><button class="copy-btn" data-copy="jsConfig" type="button">Copy</button></div><pre><code id="jsConfig"></code></pre></article>
+<article class="config-output"><div class="code-head"><span>Environment variables</span><button class="copy-btn" data-copy="envConfig" type="button">Copy</button></div><pre><code id="envConfig"></code></pre></article>
+</div>
+<p class="inline-warning"><strong>Keep secrets private.</strong> Set <code>LAVALINK_PASSWORD</code> in your host's environment settings. Never paste your Discord bot token or private credentials into this page.</p>
+</section>
+<section class="content-card devtools-card">
+<div class="section-kicker">03 / CONNECTION DIAGNOSTICS</div><h2>Understand the WebSocket test limitation.</h2>
+<p class="lede">A browser's built-in WebSocket API cannot set the custom <code>Authorization</code> and <code>User-Id</code> headers required by Lavalink. A browser-only handshake test would therefore give a misleading failure. Use a Lavalink client library or a command-line WebSocket client that supports custom headers.</p>
+<div class="diagnostic-grid"><div><strong>Secure endpoint</strong><code>wss://freelavalinkvinster.in</code><span>Port 443 · TLS enabled</span></div><div><strong>Standard endpoint</strong><code>ws://freelavalinkvinster.in:9018</code><span>Port 9018 · TLS disabled</span></div></div>
+<div class="callout"><strong>Required headers:</strong> <code>Authorization</code> must contain the node password and <code>User-Id</code> must contain your Discord application's bot user ID. A successful REST stats check does not prove that your bot's WebSocket session is connected.</div>
+<a class="text-link" href="/docs">Open the complete connection guide ↗</a>
+</section>
+</main>
+<footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Developer Tools · Read-only API explorer</span></footer>
+</div>
+<script src="/developer-tools.js"></script><script src="/site.js" defer></script>
+</body></html>
