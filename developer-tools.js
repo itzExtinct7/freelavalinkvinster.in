@@ -42,7 +42,7 @@ $("runAll").addEventListener("click",async()=>{
 function config(){
  const secure=$("connectionProfile").value==="secure";
  const port=secure?443:9018,protocol=secure?"true":"false";
- $("jsConfig").textContent=pretty({host:"freelavalinkvinster.in",port,password:"process.env.LAVALINK_PASSWORD",secure});
+ $("jsConfig").textContent=`{\n  host: "freelavalinkvinster.in",\n  port: ${port},\n  password: process.env.LAVALINK_PASSWORD,\n  secure: ${protocol}\n}`;
  $("envConfig").textContent="LAVALINK_HOST=freelavalinkvinster.in\nLAVALINK_PORT="+port+"\nLAVALINK_PASSWORD=your_node_password\nLAVALINK_SECURE="+protocol;
 }
 $("connectionProfile").addEventListener("change",config);config();
