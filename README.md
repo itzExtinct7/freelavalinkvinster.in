@@ -76,7 +76,7 @@ If your Vercel project is on Pro and you want 15-minute analytics, change the cr
 
 ### Pages and APIs
 
-- `/docs`: developer connection guide. The public page uses a password placeholder; obtain the current access credential from the service operator through the published support channel. Never commit or publish private credentials.
+- `/docs`: developer connection guide. The public page uses a password placeholder; request the current access credential from the service operator. Never commit or publish private credentials.
 - `/analytics`: site-wide player history and availability estimate from monitoring samples.
 - `GET /api/history?range=24h|7d|30d`: shared time-series data.
 - `GET /api/collect`: schedule target; requires `Authorization: Bearer <CRON_SECRET>`.\n- `POST /api/connection-check`: tests authenticated WebSocket handshakes on ports 443 and 9018.

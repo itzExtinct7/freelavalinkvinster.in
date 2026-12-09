@@ -25,7 +25,10 @@ async function poll(){
  try{
   const r=await fetch(API,{cache:'no-store',signal:c.signal});
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m+=': '+(j.error||'')+(j.reason?' ['+j.reason+']':'')}catch(e){}throw new Error(m)}
-  const d=norm(await r.json());d.ping=Math.round(performance.now()-t);
+  const d=norm(await r.json());
+  const health=window.VinsterHealth.classify(d);
+  if(health.state==="down")throw new Error(health.reason);
+  d.ping=Math.round(performance.now()-t);
   fails=0;lastErr='';apply(d);
  }catch(e){fails++;lastErr=e.name==='AbortError'?'request timed out':e.message;fail()}
  finally{clearTimeout(to);busy=false;schedule()}
