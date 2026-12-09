@@ -42,7 +42,7 @@ function apply(d){
  const[s,why]=status(d);setState(s);
  $('headline').textContent=s==='ok'?'Node is online':s==='warn'?'Node is under strain':'Node status unavailable';
  $('main').classList.remove('stale');
- $('players').textContent=num(d.players);$('playing').innerHTML=num(d.playing)+`<small>of ${num(d.players)}</small>`;
+ $('players').textContent=num(d.players);$('playing').innerHTML=num(d.playing)+`<small>of ${num(d.players)}</small>`;if($('playingMetric'))$('playingMetric').textContent=num(d.playing);
  $('uptime').textContent=dur(d.uptime);
  $('ping').innerHTML=Number.isFinite(d.ping)?`${d.ping}<small>ms</small>`:'—';
 
@@ -93,10 +93,10 @@ function draw(){
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
  const step=w/MAX,bw=Math.max(1.5,step*.6),mid=h/2,peak=Math.max(5,...hist.map(s=>s.p));
- x.fillStyle='rgba(196,243,107,.14)';x.fillRect(0,mid-.5,w,1);
+ x.fillStyle='rgba(199,243,107,.14)';x.fillRect(0,mid-.5,w,1);
  hist.forEach((s,i)=>{
   const X=w-(hist.length-i)*step,a=Math.max(1.5,s.p/peak*(mid-8)),latest=i===hist.length-1;
-  x.fillStyle=latest?'#c4f36b':'rgba(196,243,107,.5)';
+  x.fillStyle=latest?'#c7f36b':'rgba(199,243,107,.5)';
   x.beginPath();x.roundRect?x.roundRect(X,mid-a,bw,a*2,bw/2):x.rect(X,mid-a,bw,a*2);x.fill();
  });
  if(hist.length>1){
