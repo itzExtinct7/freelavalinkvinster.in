@@ -2,9 +2,10 @@
  const headers=document.querySelectorAll(".top");
  headers.forEach((header,index)=>{
   const nav=header.querySelector(".page-nav");if(!nav)return;
-  const current=location.pathname.replace(/\\.html$/,"").replace(/\\/$","")||"/";
+  const clean=path=>path.replace(/\.html$/,"").replace(/\/$/,"")||"/";
+  const current=clean(location.pathname);
   nav.querySelectorAll('a[href^="/"]').forEach(link=>{
-   const path=new URL(link.getAttribute("href"),location.href).pathname.replace(/\\.html$/,"").replace(/\\/$","")||"/";
+   const path=clean(new URL(link.getAttribute("href"),location.href).pathname);
    if(path===current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
   });
   const button=document.createElement("button");button.type="button";button.className="nav-toggle";button.setAttribute("aria-expanded","false");
