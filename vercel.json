@@ -13,6 +13,10 @@
   },
   "rewrites": [
     {
+      "source": "/developer-tools",
+      "destination": "/developer-tools.html"
+    },
+    {
       "source": "/feedback",
       "destination": "/feedback.html"
     },
