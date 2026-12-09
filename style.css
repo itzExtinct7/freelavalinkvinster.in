@@ -224,3 +224,36 @@ footer{margin-top:24px;border-color:rgba(147,162,173,.14);line-height:1.8}
 .feedback-status.error{color:var(--bad)}
 .feedback-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:600px){.feedback-submit{width:100%}}
+
+/* Site-wide responsive refresh — existing brand palette retained. */
+:root{--bg:#070b11;--panel:#0e1722;--line:#1c2a38;--text:#f3f7f5;--muted:#93a2ad;--blue:#c7f36b;--violet:#65dfcf;--ok:#c7f36b;--warn:#f0bd68;--bad:#ff7181}
+html{scroll-behavior:smooth;scroll-padding-top:24px}body{min-width:320px}
+button,a{-webkit-tap-highlight-color:transparent}.top{gap:16px}.page-nav a{white-space:nowrap}
+.page-nav a:focus-visible,.footer-links a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.nav-toggle{display:none;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:600 .9rem "DM Sans",sans-serif;cursor:pointer}
+.nav-toggle:hover{border-color:var(--blue);background:#14202b}.nav-toggle-lines{display:grid;gap:4px}.nav-toggle-lines i{display:block;width:16px;height:2px;border-radius:2px;background:var(--blue);transition:transform .2s,opacity .2s}
+.nav-toggle[aria-expanded=true] .nav-toggle-lines i:first-child{transform:translateY(3px) rotate(45deg)}.nav-toggle[aria-expanded=true] .nav-toggle-lines i:last-child{transform:translateY(-3px) rotate(-45deg)}
+.inner-page .top .page-nav{gap:9px 16px}.page-nav a{padding:7px 0}
+.content-card,.frames>div,.analytics-metrics>div,.about-tile,.int-card,.contact-card,.flow-step{transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.frames>div:hover,.analytics-metrics>div:hover,.about-tile:hover,.int-card:hover,.contact-card:hover,.flow-step:hover{border-color:color-mix(in srgb,var(--violet) 42%,var(--line));box-shadow:0 14px 36px rgba(0,0,0,.16)}
+.content-card{backdrop-filter:blur(10px)}.content-card h2,.about-section h2,.int-section h2{line-height:1.18}
+pre{max-width:100%;tab-size:2}pre code{white-space:pre}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.health-endpoint-meta,.health-badge{font-variant-numeric:tabular-nums}.feedback-submit:disabled{opacity:.6;cursor:wait;transform:none}
+@media(max-width:980px){.top{align-items:center}.top .actions{flex-wrap:wrap;justify-content:flex-end}.top-nav{gap:8px 12px}.inner-page .top .page-nav{gap:7px 12px}}
+@media(max-width:760px){
+ .top{position:relative;flex-wrap:wrap;align-items:center}.nav-toggle{display:inline-flex}
+ .top>.page-nav,.top .actions>.page-nav{display:none;flex:0 0 100%;width:100%;max-width:none!important;flex-direction:column;align-items:stretch;gap:2px!important;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+ .top>.page-nav.is-open,.top .actions>.page-nav.is-open{display:flex}.page-nav a{padding:11px 12px;border-radius:8px;font-size:.92rem!important}
+ .page-nav a:hover,.page-nav a[aria-current=page]{background:rgba(199,243,107,.07)}.top .actions{margin-left:auto;gap:8px}
+ .top .actions .nav-toggle{order:0}.top .actions .refresh{order:1}.top .actions .pill{order:2}
+ .inner-page .top{align-items:center}.inner-page .top>.nav-toggle{margin-left:auto}.hero{padding-top:50px}.vitals{margin-top:22px}
+}
+@media(max-width:520px){
+ .wrap{padding-left:17px;padding-right:17px}.top{padding:17px 0}.brand{font-size:1rem}.brand-symbol{width:34px;height:34px}
+ .top .actions{gap:6px}.refresh{font-size:.82rem}.pill{font-size:.82rem}.hero h1{font-size:clamp(2.45rem,12vw,3.8rem)}.sub{font-size:1rem}
+ .vitals{padding:7px 10px}.vitals div{padding:15px 9px 15px 0}.vitals dd{font-size:clamp(1.75rem,9vw,2.4rem)}
+ .frames.four{grid-template-columns:1fr 1fr}.content-card{padding:19px}.analytics-metrics{grid-template-columns:1fr 1fr}
+ .analytics-metrics>div{padding:13px}.analytics-metrics dd{font-size:1.55rem}.health-summary-metrics{gap:14px}footer{padding-bottom:34px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
