@@ -9,15 +9,12 @@ try{hist=JSON.parse(sessionStorage.getItem(KEY)||'[]').slice(-MAX)}catch(e){}
 const num=n=>Number.isFinite(n)?Math.round(n).toLocaleString():'—';
 const dur=ms=>{let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
 
-function norm(j){
- const s=(j&&(j.stats||j.data||j))||{};
- return{players:+s.players||0,playing:+s.playingPlayers||0,uptime:+s.uptime||0,node:s.node||null};
-}
+function norm(j){return window.VinsterHealth.normalizeStats(j);}
 function fake(){
  const t=Date.now()/1000,p=Math.round(40+25*Math.sin(t/40)+Math.random()*4);
  return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,ping:38+Math.round(Math.random()*12)};
 }
-function status(){return['ok',''];}
+function status(d){const result=window.VinsterHealth.classify(d);return[result.state,result.reason];}
 
 async function poll(){
  clearTimeout(timer);
@@ -28,7 +25,10 @@ async function poll(){
  try{
   const r=await fetch(API,{cache:'no-store',signal:c.signal});
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m+=': '+(j.error||'')+(j.reason?' ['+j.reason+']':'')}catch(e){}throw new Error(m)}
-  const d=norm(await r.json());d.ping=Math.round(performance.now()-t);
+  const d=norm(await r.json());
+  const health=window.VinsterHealth.classify(d);
+  if(health.state==="down")throw new Error(health.reason);
+  d.ping=Math.round(performance.now()-t);
   fails=0;lastErr='';apply(d);
  }catch(e){fails++;lastErr=e.name==='AbortError'?'request timed out':e.message;fail()}
  finally{clearTimeout(to);busy=false;schedule()}
@@ -40,7 +40,7 @@ function apply(d){
  hist.push({p:d.playing});hist=hist.slice(-MAX);
  try{sessionStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
  const[s,why]=status(d);setState(s);
- $('headline').textContent=s==='ok'?'Node is online':'Node is under strain';
+ $('headline').textContent=s==='ok'?'Node is online':s==='warn'?'Node is under strain':'Node status unavailable';
  $('main').classList.remove('stale');
  $('players').textContent=num(d.players);$('playing').innerHTML=num(d.playing)+`<small>of ${num(d.players)}</small>`;
  $('uptime').textContent=dur(d.uptime);
@@ -51,8 +51,9 @@ function apply(d){
  if(n){
   $('nVer').textContent=n.version||'—';
   $('nJvm').textContent=[n.jvm&&'JVM '+n.jvm,n.lavaplayer&&'Lavaplayer '+n.lavaplayer].filter(Boolean).join(' · ');
-  $('nSrcCount').textContent=n.sources.length;$('nSrc').textContent=n.sources.join(', ');
-  $('nPlugCount').textContent=n.plugins.length;$('nPlug').textContent=n.plugins.map(p=>p.name+' '+p.version).join(', ')||'None installed';
+  const sources=Array.isArray(n.sources)?n.sources:[],plugins=Array.isArray(n.plugins)?n.plugins:[];
+  $('nSrcCount').textContent=sources.length;$('nSrc').textContent=sources.join(', ')||'No source managers reported';
+  $('nPlugCount').textContent=plugins.length;$('nPlug').textContent=plugins.map(p=>p.name+' '+p.version).join(', ')||'None installed';
  }
  sub(why);draw();
 }
