@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080b12">
+  <meta name="theme-color" content="#070b11">
   <meta name="description" content="Connection details and setup instructions for the free Vinster Lavalink v4 node.">
   <title>Developer Guide — Vinster Lavalink</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,14 +32,14 @@
       <div class="credential-grid">
         <div><span>Host</span><strong>freelavalinkvinster.in</strong></div>
         <div><span>Port</span><strong>443</strong></div>
-        <div><span>Password</span><strong>youshallnotpass</strong></div>
+        <div><span>Password</span><strong>Request current access details</strong></div>
         <div><span>Secure / TLS</span><strong>true</strong></div>
       </div>
       <div class="code-head"><span>Secure connection configuration</span><button class="copy-btn" data-copy="secureSnippet" type="button">Copy</button></div>
       <pre id="secureSnippet"><code>{
   host: "freelavalinkvinster.in",
   port: 443,
-  password: "youshallnotpass",
+  password: "YOUR_LAVALINK_PASSWORD",
   secure: true
 }</code></pre>
 
@@ -47,14 +47,14 @@
       <div class="credential-grid">
         <div><span>Host</span><strong>freelavalinkvinster.in</strong></div>
         <div><span>Port</span><strong>9018</strong></div>
-        <div><span>Password</span><strong>youshallnotpass</strong></div>
+        <div><span>Password</span><strong>YOUR_LAVALINK_PASSWORD</strong></div>
         <div><span>Secure / TLS</span><strong>false</strong></div>
       </div>
       <div class="code-head"><span>Standard connection configuration</span><button class="copy-btn" data-copy="standardSnippet" type="button">Copy</button></div>
       <pre id="standardSnippet"><code>{
   host: "freelavalinkvinster.in",
   port: 9018,
-  password: "youshallnotpass",
+  password: "YOUR_LAVALINK_PASSWORD",
   secure: false
 }</code></pre>
       <p class="callout"><strong>Use matching settings:</strong> Port <code>443</code> requires <code>secure: true</code>. Port <code>9018</code> requires <code>secure: false</code>. Do not combine the port from one option with the security setting from the other.</p>
@@ -67,13 +67,13 @@
       <div class="code-head"><span>Example .env — secure connection</span><button class="copy-btn" data-copy="envSecure" type="button">Copy</button></div>
       <pre id="envSecure"><code>LAVALINK_HOST=freelavalinkvinster.in
 LAVALINK_PORT=443
-LAVALINK_PASSWORD=youshallnotpass
+LAVALINK_PASSWORD=YOUR_LAVALINK_PASSWORD
 LAVALINK_SECURE=true</code></pre>
       <p class="lede" style="margin-top:22px">To use the standard connection instead, set the port to <code>9018</code> and <code>LAVALINK_SECURE=false</code>.</p>
       <div class="code-head"><span>Example .env — standard connection</span><button class="copy-btn" data-copy="envStandard" type="button">Copy</button></div>
       <pre id="envStandard"><code>LAVALINK_HOST=freelavalinkvinster.in
 LAVALINK_PORT=9018
-LAVALINK_PASSWORD=youshallnotpass
+LAVALINK_PASSWORD=YOUR_LAVALINK_PASSWORD
 LAVALINK_SECURE=false</code></pre>
       <p class="note">Keep your bot's environment file private. Do not commit unrelated bot credentials, Discord tokens, or other secrets to a public repository.</p>
     </section>
@@ -139,5 +139,6 @@ document.querySelectorAll("[data-copy]").forEach(button => {
 
 
 </script>
+<script src="/site.js" defer></script>
 </body>
 </html>
