@@ -9,6 +9,12 @@
     },
     "api/collect.js": {
       "maxDuration": 20
+    },
+    "api/music.js": {
+      "maxDuration": 10
+    },
+    "api/music-ingest.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
@@ -78,4 +84,4 @@
       "schedule": "0 0 * * *"
     }
   ]
-}
+}\n
