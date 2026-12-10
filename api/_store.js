@@ -1,5 +1,5 @@
 const HISTORY_KEY = "vl:stats:history";
-const LAST_KEY = "vl:node:last";
+const LAST_KEY = "vl:node:last";\nconst MUSIC_KEY = "vl:music:activity";
 
 function configured() {
   return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
