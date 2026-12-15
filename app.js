@@ -67,10 +67,6 @@ function fail(){
  sub();
 }
 function setState(s){
- if(s!=='init'){
-  if(act.lastS&&act.lastS!==s)push({ok:'Node is online',warn:'Node is under strain',down:'Node went offline'}[s]);
-  act.lastS=s;
- }
  state=s;document.documentElement.dataset.state=s;
  const t={ok:'Online',warn:'Degraded',down:'Offline',init:'Checking'}[s];
  $('pillText').textContent=t;document.title=`${t} – Vinster Lavalink status`;
