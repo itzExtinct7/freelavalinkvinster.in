@@ -46,7 +46,7 @@ function apply(d){
  $('uptime').textContent=dur(d.uptime);
  $('ping').innerHTML=Number.isFinite(d.ping)?`${d.ping}<small>ms</small>`:'—';
 
- if(!demo)record(d);activity(d);
+ if(!demo)loadSharedActivity();
  const n=d.node;$('nodeBlock').hidden=!n;
  if(n){
   $('nVer').textContent=n.version||'—';
@@ -110,34 +110,29 @@ $('refresh').addEventListener('click',poll);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 new ResizeObserver(draw).observe($('wave'));
 setInterval(()=>sub(),1000);
-const LKEY='vl-activity',DAY=864e5;
-let act={min:[],ev:[],base:null,lastS:null,busyAt:0};
-try{act=Object.assign(act,JSON.parse(localStorage.getItem(LKEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(act))}catch(e){}};
+let sharedEvents=[];
 const rel=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
-function push(m){act.ev.unshift({t:Date.now(),m});act.ev=act.ev.slice(0,30);save()}
-function record(d){
- const now=Date.now(),l=act.min[act.min.length-1];
- if(!l||now-l.t>=6e4){act.min.push({t:now,p:d.playing,n:d.players});act.min=act.min.filter(x=>now-x.t<DAY)}
- if(d.playing>0)act.busyAt=now;
- if(act.base==null)act.base=d.playing;
- else if(Math.abs(d.playing-act.base)>=Math.max(3,Math.round(act.base*.25))){
-  push(`Playing players ${d.playing>act.base?'rose':'fell'} from ${act.base} to ${d.playing}`);act.base=d.playing;
+async function loadSharedActivity(){
+ try{
+  const r=await fetch('/api/observability',{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  $('idle').textContent=d.idlePlayers==null?'—':num(d.idlePlayers);
+  $('peak').textContent=d.peakPlaying==null?'—':num(d.peakPlaying);
+  $('avg').textContent=d.averagePlaying==null?'—':num(d.averagePlaying);
+  $('busy').textContent=d.lastBusyAt?rel(d.lastBusyAt):'—';
+  sharedEvents=Array.isArray(d.events)?d.events:[];
+  renderEvents();
+ }catch(e){
+  $('idle').textContent=$('peak').textContent=$('avg').textContent=$('busy').textContent='—';
+  const ul=$('events');ul.replaceChildren();
+  const li=document.createElement('li');li.textContent='Shared observability is temporarily unavailable.';ul.appendChild(li);
  }
- save();
-}
-function activity(d){
- const m=act.min.map(x=>x.p).concat(d.playing);
- $('idle').textContent=num(Math.max(0,d.players-d.playing));
- $('peak').textContent=num(Math.max(...m));
- $('avg').textContent=num(m.reduce((a,b)=>a+b,0)/m.length);
- $('busy').textContent=d.playing>0?'Now':act.busyAt?rel(act.busyAt):'—';
- renderEvents();
 }
 function renderEvents(){
  const ul=$('events');ul.replaceChildren();
- if(!act.ev.length){const li=document.createElement('li');li.textContent='No changes recorded yet. They appear here while this page is open.';ul.appendChild(li);return}
- act.ev.slice(0,8).forEach(e=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=rel(e.t);li.append(b,e.m);ul.appendChild(li)});
+ if(!sharedEvents.length){const li=document.createElement('li');li.textContent='No shared activity recorded yet.';ul.appendChild(li);return}
+ sharedEvents.slice(0,8).forEach(e=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=rel(e.timestamp);li.append(b,e.message)});
 }
 async function route(){
  try{
@@ -146,5 +141,5 @@ async function route(){
   $('nRoute').textContent=d.enabled?`IP rotation: ${d.planner}${d.ipBlock?`, ${d.ipBlock.type} block of ${d.ipBlock.size} addresses`:''}. ${n} failing address${n===1?'':'es'}.`:'';
  }catch(e){}
 }
-draw();poll();route();setInterval(route,60000);setInterval(renderEvents,30000);renderEvents();
+draw();poll();loadSharedActivity();route();setInterval(route,60000);setInterval(loadSharedActivity,15000);
 })();
