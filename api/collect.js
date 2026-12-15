@@ -70,6 +70,14 @@ module.exports = async function handler(req, res) {
       seenOnline: Boolean(previous && previous.seenOnline),
       timestamp: now
     }));
+    const obsLock = await command("SET", "vl:obs:lock:" + Math.floor(now / 60000), "1", "NX", "EX", "120");
+    if (obsLock === "OK") {
+      const obsLast = parseLast(await command("GET", "vl:obs:last"));
+      await command("ZADD", "vl:obs:samples", String(now), JSON.stringify({ timestamp: now, players: null, playingPlayers: null, status: "outage" }));
+      await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - RETENTION_MS));
+      if (!obsLast || obsLast.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline" }));
+      await command("SET", "vl:obs:last", JSON.stringify({ status: "outage", players: null, playingPlayers: null, busyAt: Number(obsLast && obsLast.busyAt) || 0, timestamp: now }));
+    }
     return res.status(200).json({ ok: false, status: "outage", recorded: true });
   }
 
@@ -95,6 +103,21 @@ module.exports = async function handler(req, res) {
       seenOnline: true,
       timestamp: now
     }));
+    const obsLock = await command("SET", "vl:obs:lock:" + Math.floor(now / 60000), "1", "NX", "EX", "120");
+    if (obsLock === "OK") {
+      const obsLast = parseLast(await command("GET", "vl:obs:last"));
+      await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(sample));
+      await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - RETENTION_MS));
+      if (obsLast) {
+        if (obsLast.status !== sample.status) await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: sample.status === "operational" ? "Node is back online" : "Node is degraded" }));
+        if (Number.isFinite(obsLast.playingPlayers) && Math.abs(sample.playingPlayers - obsLast.playingPlayers) >= Math.max(3, Math.round(obsLast.playingPlayers * 0.25))) {
+          await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Playing players " + (sample.playingPlayers > obsLast.playingPlayers ? "rose" : "fell") + " from " + obsLast.playingPlayers + " to " + sample.playingPlayers }));
+        }
+      }
+      const busyAt = sample.playingPlayers > 0 ? now : Number(obsLast && obsLast.busyAt) || 0;
+      await command("SET", "vl:obs:last", JSON.stringify({ ...sample, busyAt }));
+      await command("ZREMRANGEBYSCORE", "vl:obs:events", "-inf", String(now - RETENTION_MS));
+    }
 
     return res.status(200).json({ ok: true, sample, stored: true });
   } catch (error) {
