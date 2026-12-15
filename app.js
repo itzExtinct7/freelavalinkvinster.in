@@ -126,9 +126,33 @@ async function loadSharedActivity(){
  }
 }
 function renderEvents(){
- const ul=$('events');ul.replaceChildren();
- if(!sharedEvents.length){const li=document.createElement('li');li.textContent='No shared activity recorded yet.';ul.appendChild(li);return}
- sharedEvents.slice(0,8).forEach(e=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=rel(e.timestamp);li.append(b,e.message)});
+ const ul=$('events');
+ if(!ul)return;
+ ul.replaceChildren();
+ ul.hidden=false;
+ ul.setAttribute('aria-label','Latest shared node incidents and activity');
+ if(!sharedEvents.length){
+  const li=document.createElement('li');
+  li.className='event-empty';
+  li.textContent='No shared activity recorded yet.';
+  ul.appendChild(li);
+  return;
+ }
+ sharedEvents.slice(0,8).forEach(e=>{
+  const li=document.createElement('li');
+  const time=document.createElement('time');
+  const message=document.createElement('span');
+  const stamp=Number(e.timestamp);
+  time.className='event-time';
+  time.dateTime=Number.isFinite(stamp)?new Date(stamp).toISOString():'';
+  time.textContent=Number.isFinite(stamp)?rel(stamp):'Recent';
+  message.className='event-message';
+  message.textContent=String(e.message||'Node activity recorded');
+  const m=message.textContent.toLowerCase();
+  li.className='event-row '+(m.includes('offline')||m.includes('latency')||m.includes('cpu')||m.includes('frame')?'event-warning':m.includes('recover')?'event-recovery':'event-activity');
+  li.append(time,message);
+  ul.appendChild(li);
+ });
 }
 async function route(){
  try{
