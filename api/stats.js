@@ -1,28 +1,56 @@
 const { configured, command } = require("./_store");
 
-async function recordObservation(players, playing, status) {
+async function recordObservation(stats, latencyMs) {
   if (!configured()) return;
   const now = Date.now();
   const minute = Math.floor(now / 60000);
   const lock = await command("SET", "vl:obs:lock:" + minute, "1", "NX", "EX", "120");
   if (lock !== "OK") return;
-  const sampleKey = "vl:obs:samples";
-  const eventKey = "vl:obs:events";
-  const lastKey = "vl:obs:last";
+
+  const players = Number(stats.players) || 0;
+  const playing = Number(stats.playingPlayers) || 0;
+  const cpu = stats.cpu || {};
+  const frameStats = stats.frameStats || {};
+  const systemLoad = Number(cpu.systemLoad);
+  const lavalinkLoad = Number(cpu.lavalinkLoad);
+  const frameDeficit = Number(frameStats.deficit);
+  const active = {
+    highCpu: (Number.isFinite(systemLoad) && systemLoad >= 0.85) || (Number.isFinite(lavalinkLoad) && lavalinkLoad >= 0.85),
+    frameDeficit: Number.isFinite(frameDeficit) && frameDeficit > 0,
+    highLatency: Number.isFinite(latencyMs) && latencyMs >= 1000
+  };
+  const sample = {
+    timestamp: now, players, playingPlayers: playing, status: "operational",
+    systemLoad: Number.isFinite(systemLoad) ? systemLoad : null,
+    lavalinkLoad: Number.isFinite(lavalinkLoad) ? lavalinkLoad : null,
+    frameDeficit: Number.isFinite(frameDeficit) ? frameDeficit : null,
+    latencyMs: Number.isFinite(latencyMs) ? latencyMs : null
+  };
+  const sampleKey = "vl:obs:samples", eventKey = "vl:obs:events", lastKey = "vl:obs:last";
   let previous = null;
   try { previous = JSON.parse(await command("GET", lastKey) || "null"); } catch {}
-  const sample = { timestamp: now, players, playingPlayers: playing, status };
-  await command("ZADD", sampleKey, String(now), JSON.stringify(sample));
-  await command("ZREMRANGEBYSCORE", sampleKey, "-inf", String(now - 30 * 86400000));
-  const addEvent = async message => command("ZADD", eventKey, String(now), JSON.stringify({ timestamp: now, message }));
+  const addEvent = async (message, severity = "info") =>
+    command("ZADD", eventKey, String(now), JSON.stringify({ timestamp: now, message, severity }));
+  const labels = {
+    highCpu: "High CPU load detected",
+    frameDeficit: "Audio frame deficits detected",
+    highLatency: "High Lavalink response latency detected"
+  };
+  for (const key of Object.keys(active)) {
+    const wasActive = Boolean(previous && previous.active && previous.active[key]);
+    if (active[key] && !wasActive) await addEvent(labels[key], "warning");
+    if (!active[key] && wasActive) await addEvent(labels[key].replace(" detected", " recovered"), "success");
+  }
   if (previous) {
-    if (previous.status !== status) await addEvent(status === "operational" ? "Node is back online" : status === "outage" ? "Node went offline" : "Node is degraded");
-    if (status === "operational" && Number.isFinite(previous.playingPlayers) && Math.abs(playing - previous.playingPlayers) >= Math.max(3, Math.round(previous.playingPlayers * 0.25))) {
+    if (previous.status === "outage") await addEvent("Node recovered and is back online", "success");
+    if (Number.isFinite(previous.playingPlayers) && Math.abs(playing - previous.playingPlayers) >= Math.max(3, Math.round(previous.playingPlayers * 0.25))) {
       await addEvent("Playing players " + (playing > previous.playingPlayers ? "rose" : "fell") + " from " + previous.playingPlayers + " to " + playing);
     }
   }
-  const last = { ...sample, busyAt: playing > 0 ? now : Number(previous && previous.busyAt) || 0 };
-  await command("SET", lastKey, JSON.stringify(last));
+  await command("ZADD", sampleKey, String(now), JSON.stringify(sample));
+  await command("ZREMRANGEBYSCORE", sampleKey, "-inf", String(now - 30 * 86400000));
+  const busyAt = playing > 0 ? now : Number(previous && previous.busyAt) || 0;
+  await command("SET", lastKey, JSON.stringify({ ...sample, busyAt, active }));
   await command("ZREMRANGEBYSCORE", eventKey, "-inf", String(now - 30 * 86400000));
 }
 
@@ -57,13 +85,15 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    const statsStarted = Date.now();
     const [stats, info] = await Promise.all([
       getJson(STATS_URL, 6000),
       getJson(`${REST}/v4/info`, 6000).catch(() => null) // node info is optional
     ]);
 
     const totalPlayers = Number(stats.players) || 0;
-    try { await recordObservation(totalPlayers, Number(stats.playingPlayers) || 0, "operational"); }
+    const statsLatency = Date.now() - statsStarted;
+    try { await recordObservation(stats, statsLatency); }
     catch (storageError) { console.error("Observability sample failed:", storageError.message); }
     return res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10"),
       res.status(200).json({
