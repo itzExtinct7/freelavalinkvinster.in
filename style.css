@@ -494,3 +494,113 @@ input,select,textarea{accent-color:var(--blue)}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Visual direction: restrained product interface, less generated-looking chrome. */
+:root{
+  --bg:#080b0f;
+  --panel:#0e1319;
+  --surface-raised:#141b23;
+  --line:#27313b;
+  --text:#e8ecef;
+  --muted:#9aa5ae;
+  --blue:#c7f36b;
+  --violet:#65dfcf;
+  --shadow-soft:none;
+  --shadow-glow:none;
+}
+body{
+  background:var(--bg);
+  letter-spacing:0;
+}
+.top{
+  background:rgba(8,11,15,.96);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-bottom:1px solid var(--line);
+}
+.brand-symbol{box-shadow:none;border-radius:7px}
+.home-hero{padding-top:clamp(44px,6vw,76px)}
+.home-hero h1,.page-hero h1{letter-spacing:-.045em;font-weight:600}
+.home-hero .sub,.page-hero .sub,.lede{line-height:1.65}
+.eyebrow,.section-kicker{letter-spacing:.1em;font-weight:600}
+.hero-console{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#0d141b;
+  box-shadow:none;
+}
+.hero-console:after{display:none}
+.console-live{color:var(--muted)}
+.home-vitals{
+  background:#0e1319;
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:none;
+}
+.home-vitals>div{padding-left:0}
+.home-vitals dd,.frames dd,.vitals dd{letter-spacing:-.04em;font-weight:600}
+.home-section{border-top:1px solid var(--line)}
+.section-heading h2{letter-spacing:-.04em;font-weight:600}
+.connection-card,.content-card,.activity-feed,.resource-card,.contact-card,
+.int-card,.health-endpoint,.analytics-panel,.devtools-card{
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#0e1319;
+  box-shadow:none;
+}
+.connection-card,.content-card,.resource-card,.contact-card,.int-card,.health-endpoint{border-radius:11px}
+.connection-card:hover,.content-card:hover,.resource-card:hover,.contact-card:hover,
+.int-card:hover,.health-endpoint:hover{
+  border-color:#46535f;
+  box-shadow:none;
+}
+.connection-featured{
+  border-color:#617b3d;
+  background:#101811;
+}
+.connection-values>div,.credential-grid div,.diagnostic-grid>div{
+  border-radius:7px;
+  background:#0a0f14;
+}
+.connection-icon,.resource-icon{
+  border-radius:7px;
+  box-shadow:none;
+}
+.recommended,.connection-tag{
+  border-radius:5px;
+  letter-spacing:.06em;
+}
+.resource-card{min-height:210px}
+.resource-card:hover{transform:translateY(-1px)}
+.activity-feed{padding:18px}
+.inline-warning{border-radius:7px}
+pre,.json-viewer,.config-output pre{
+  border-radius:7px;
+  background:#080c10;
+  box-shadow:none;
+}
+.button-primary,.button-secondary,.refresh,.copy-btn,.tool-run{
+  box-shadow:none;
+  border-radius:7px;
+}
+.button-primary:hover,.button-secondary:hover,.refresh:hover,.copy-btn:hover,.tool-run:hover{
+  box-shadow:none;
+  transform:none;
+}
+.pill{border-radius:6px;background:transparent}
+.refresh{border-radius:7px}
+.page-nav a{font-weight:500}
+.page-nav a:hover,.page-nav a[aria-current=page]{color:var(--text)}
+.text-link,.resource-link{font-weight:600}
+.footer-links a:hover{color:var(--text)}
+@media(max-width:760px){
+  .top{background:#080b0f}
+  .nav-toggle{border-radius:7px;background:#0e1319}
+  .top-nav.is-open{
+    background:#0e1319;
+    border:1px solid var(--line);
+    border-radius:9px;
+    box-shadow:0 12px 28px rgba(0,0,0,.35);
+  }
+}
