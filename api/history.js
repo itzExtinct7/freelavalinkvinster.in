@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
       try {
         const sample = JSON.parse(flat[i]);
         sample.timestamp = Number(flat[i + 1]) || sample.timestamp;
-        // Older records may contain hardware metrics that are no longer published.
+        // Do not expose raw infrastructure metrics in the public analytics response.
         delete sample.systemLoad;
         delete sample.lavalinkLoad;
         delete sample.memoryUsed;
@@ -39,8 +39,10 @@ module.exports = async function handler(req, res) {
       } catch {}
     }
 
-    const playingSamples = samples.filter(s => Number.isFinite(s.playingPlayers));
+    const playingSamples = samples.filter(s => Number.isFinite(s.players) && Number.isFinite(s.playingPlayers));
     const connectedSamples = samples.filter(s => Number.isFinite(s.players));
+    const latencySamples = samples.map(s => Number(s.latencyMs)).filter(Number.isFinite).sort((a, b) => a - b);
+    const scoreSamples = samples.map(s => Number(s.healthScore)).filter(Number.isFinite);
     const peakPlaying = playingSamples.length ? Math.max(...playingSamples.map(s => s.playingPlayers)) : 0;
     const averagePlaying = playingSamples.length
       ? Math.round(playingSamples.reduce((sum, s) => sum + s.playingPlayers, 0) / playingSamples.length * 10) / 10
@@ -55,6 +57,17 @@ module.exports = async function handler(req, res) {
     const successfulChecks = operational + degraded;
     const successfulCheckRate = samples.length ? Math.round(successfulChecks / samples.length * 1000) / 10 : null;
     const timestamps = samples.map(s => Number(s.timestamp)).filter(Number.isFinite).sort((a, b) => a - b);
+    const latestSample = samples.reduce((latest, sample) =>
+      !latest || Number(sample.timestamp) > Number(latest.timestamp) ? sample : latest, null);
+    const averageLatency = latencySamples.length
+      ? Math.round(latencySamples.reduce((sum, value) => sum + value, 0) / latencySamples.length)
+      : null;
+    const p95Latency = latencySamples.length
+      ? latencySamples[Math.max(0, Math.ceil(latencySamples.length * 0.95) - 1)]
+      : null;
+    const averageHealthScore = scoreSamples.length
+      ? Math.round(scoreSamples.reduce((sum, value) => sum + value, 0) / scoreSamples.length)
+      : null;
 
     return res.status(200).json({
       range,
@@ -70,6 +83,13 @@ module.exports = async function handler(req, res) {
         degradedSamples: degraded,
         outageSamples: outages,
         successfulCheckRate,
+        averageLatency,
+        minimumLatency: latencySamples.length ? latencySamples[0] : null,
+        maximumLatency: latencySamples.length ? latencySamples[latencySamples.length - 1] : null,
+        p95Latency,
+        averageHealthScore,
+        latestHealthScore: latestSample && Number.isFinite(Number(latestSample.healthScore)) ? Number(latestSample.healthScore) : null,
+        latestHealthStatus: latestSample ? latestSample.status : null,
         firstSampleAt: timestamps.length ? timestamps[0] : null,
         lastSampleAt: timestamps.length ? timestamps[timestamps.length - 1] : null
       }
