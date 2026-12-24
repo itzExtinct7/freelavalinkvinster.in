@@ -6,8 +6,8 @@
   let samples = [];
   const fmt = value => Number(value || 0).toLocaleString();
   const dateTime = value => value ? new Date(value).toLocaleString() : "—";
-  const ms = value => Number.isFinite(Number(value)) ? Math.round(Number(value)).toLocaleString() + " ms" : "—";
-  const score = value => Number.isFinite(Number(value)) ? Math.round(Number(value)) + " / 100" : "—";
+  const ms = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Math.round(Number(value)).toLocaleString() + " ms" : "—";
+  const score = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Math.round(Number(value)) + " / 100" : "—";
   const shortTime = timestamp => {
     const date = new Date(timestamp);
     return range === "24h"
@@ -20,7 +20,7 @@
     if (!width || !height) return;
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, width, height);
-    const valid = samples.filter(s => Number.isFinite(Number(s.players)) && Number.isFinite(Number(s.playingPlayers)));
+    const valid = samples.filter(s => Number.isFinite(s.players) && Number.isFinite(s.playingPlayers));
     if (!valid.length) return;
     const pad = {left:34, right:12, top:14, bottom:30};
     const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
@@ -54,7 +54,7 @@
     if (!w || !h) return;
     c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
     const x = c.getContext("2d"); x.setTransform(ratio, 0, 0, ratio, 0, 0); x.clearRect(0, 0, w, h);
-    const points = samples.filter(s => Number.isFinite(Number(s[key]))).sort((a,b)=>Number(a.timestamp)-Number(b.timestamp));
+    const points = samples.filter(s => s[key] !== null && s[key] !== undefined && Number.isFinite(Number(s[key]))).sort((a,b)=>Number(a.timestamp)-Number(b.timestamp));
     if (!points.length) { $(emptyMessageId).textContent = "No " + (key === "latencyMs" ? "latency" : "health score") + " samples recorded for this period yet."; return; }
     const left = 42, right = 12, top = 14, bottom = 30, plotW = w-left-right, plotH = h-top-bottom;
     const max = fixedMax || Math.max(100, Math.ceil(Math.max(...points.map(p=>Number(p[key])))/100)*100);
