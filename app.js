@@ -12,7 +12,7 @@ const dur=ms=>{let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;const h=
 function norm(j){return window.VinsterHealth.normalizeStats(j);}
 function fake(){
  const t=Date.now()/1000,p=Math.round(40+25*Math.sin(t/40)+Math.random()*4);
- return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,ping:38+Math.round(Math.random()*12)};
+ return{players:p+18,playing:p,uptime:3*864e5+(t%864e3)*1000,ping:38+Math.round(Math.random()*12),healthScore:96};
 }
 function status(d){const result=window.VinsterHealth.classify(d);return[result.state,result.reason];}
 
@@ -45,6 +45,7 @@ function apply(d){
  $('players').textContent=num(d.players);$('playing').innerHTML=num(d.playing)+`<small>of ${num(d.players)}</small>`;if($('playingMetric'))$('playingMetric').textContent=num(d.playing);
  $('uptime').textContent=dur(d.uptime);
  $('ping').innerHTML=Number.isFinite(d.ping)?`${d.ping}<small>ms</small>`:'—';
+ if($('healthScore'))$('healthScore').innerHTML=Number.isFinite(d.healthScore)?`${Math.round(d.healthScore)}<small>/100</small>`:'—';
 
  if(!demo)loadSharedActivity();
  const n=d.node;$('nodeBlock').hidden=!n;
