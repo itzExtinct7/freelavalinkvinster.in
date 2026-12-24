@@ -6,7 +6,7 @@ function normalizeStats(payload){
 function classify(s){
  if(!s||!Number.isFinite(s.players)||!Number.isFinite(s.playing))return{state:"down",reason:"Statistics are unavailable."};
  if(s.playing>s.players)return{state:"warn",reason:"The node returned inconsistent player counts."};
- if(Number.isFinite(s.healthScore)&&s.healthScore<85)return{state:"warn",reason:"The node health score is below 85/100."};
+ if(Number.isFinite(s.healthScore)&&s.healthScore<=85)return{state:"warn",reason:"The node health score is below 85/100."};
  const load=s.cpu&&Number(s.cpu.systemLoad);
  if(Number.isFinite(load)&&load>=.9)return{state:"warn",reason:"CPU system load is at or above 90%."};
  const deficit=s.frameStats&&Number(s.frameStats.deficit);
