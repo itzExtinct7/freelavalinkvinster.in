@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     const playingSamples = samples.filter(s => Number.isFinite(s.players) && Number.isFinite(s.playingPlayers));
     const connectedSamples = samples.filter(s => Number.isFinite(s.players));
     const latencySamples = samples.map(s => Number(s.latencyMs)).filter(Number.isFinite).sort((a, b) => a - b);
-    const scoreSamples = samples.map(s => Number(s.healthScore)).filter(Number.isFinite);
+    const scoreSamples = samples.filter(s => s.healthScore !== null && s.healthScore !== undefined).map(s => Number(s.healthScore)).filter(Number.isFinite);
     const peakPlaying = playingSamples.length ? Math.max(...playingSamples.map(s => s.playingPlayers)) : 0;
     const averagePlaying = playingSamples.length
       ? Math.round(playingSamples.reduce((sum, s) => sum + s.playingPlayers, 0) / playingSamples.length * 10) / 10
@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
         maximumLatency: latencySamples.length ? latencySamples[latencySamples.length - 1] : null,
         p95Latency,
         averageHealthScore,
-        latestHealthScore: latestSample && Number.isFinite(Number(latestSample.healthScore)) ? Number(latestSample.healthScore) : null,
+        latestHealthScore: latestSample && latestSample.healthScore !== null && latestSample.healthScore !== undefined && Number.isFinite(Number(latestSample.healthScore)) ? Number(latestSample.healthScore) : null,
         latestHealthStatus: latestSample ? latestSample.status : null,
         firstSampleAt: timestamps.length ? timestamps[0] : null,
         lastSampleAt: timestamps.length ? timestamps[timestamps.length - 1] : null
