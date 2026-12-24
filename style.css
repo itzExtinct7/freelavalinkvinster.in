@@ -604,3 +604,19 @@ pre,.json-viewer,.config-output pre{
     box-shadow:0 12px 28px rgba(0,0,0,.35);
   }
 }
+
+
+/* Five live dashboard metrics, with compact responsive layouts. */
+.vitals{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vitals div{margin-right:0;padding-right:12px}
+.vitals div:nth-child(5n){border-right:0}
+@media(max-width:760px){
+ .vitals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vitals div:nth-child(5n){border-right:1px solid var(--line)}
+ .vitals div:nth-child(3n){border-right:0}
+}
+@media(max-width:520px){
+ .vitals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vitals div:nth-child(3n){border-right:1px solid var(--line)}
+ .vitals div:nth-child(2n){border-right:0}
+}
