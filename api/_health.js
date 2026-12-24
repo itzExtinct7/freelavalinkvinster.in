@@ -34,7 +34,7 @@ function calculateHealthScore(stats, latencyMs, online = true) {
 }
 
 function statusForScore(score) {
-  return Number.isFinite(score) && score < 85 ? "degraded" : "operational";
+  return Number.isFinite(score) && score <= 85 ? "degraded" : "operational";
 }
 
 module.exports = { calculateHealthScore, statusForScore };
