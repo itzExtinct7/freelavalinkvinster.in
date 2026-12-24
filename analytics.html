@@ -72,7 +72,7 @@
         <div><dt>Latest health score</dt><dd id="latestHealthScore">—</dd><p>Most recent recorded score.</p></div>
         <div><dt>Average health score</dt><dd id="averageHealthScore">—</dd><p>Average score for the selected period.</p></div>
       </dl>
-      <p class="note">Scoring: starts at 100. CPU load, high response latency, audio frame deficits and inconsistent player counts apply documented deductions. An unreachable node scores 0. Scores below 85 are marked degraded.</p>
+      <p class="note">Scoring: starts at 100. System or Lavalink CPU load deducts 7 points at 70%, 15 at 85%, or 25 at 95%. Latency deducts 7 points at 500 ms, 15 at 1,000 ms, or 25 at 2,000 ms. Audio frame deficits deduct 15 points; inconsistent player counts deduct 20. An unreachable node scores 0. Scores of 85 or lower are marked degraded. Missing metrics are not penalized.</p>
     </section>
     <section class="content-card analytics-method">
       <div class="section-kicker">HOW TO READ THIS DATA</div>
