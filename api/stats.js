@@ -1,4 +1,5 @@
-const { configured, command } = require("./_store");
+const { HISTORY_KEY, configured, command } = require("./_store");
+const { calculateHealthScore, statusForScore } = require("./_health");
 
 async function recordObservation(stats, latencyMs) {
   if (!configured()) return;
@@ -14,16 +15,15 @@ async function recordObservation(stats, latencyMs) {
   const systemLoad = Number(cpu.systemLoad);
   const lavalinkLoad = Number(cpu.lavalinkLoad);
   const frameDeficit = Number(frameStats.deficit);
+  const healthScore = calculateHealthScore(stats, latencyMs);
+  const status = statusForScore(healthScore);
   const active = {
     highCpu: (Number.isFinite(systemLoad) && systemLoad >= 0.85) || (Number.isFinite(lavalinkLoad) && lavalinkLoad >= 0.85),
     frameDeficit: Number.isFinite(frameDeficit) && frameDeficit > 0,
     highLatency: Number.isFinite(latencyMs) && latencyMs >= 1000
   };
   const sample = {
-    timestamp: now, players, playingPlayers: playing, status: "operational",
-    systemLoad: Number.isFinite(systemLoad) ? systemLoad : null,
-    lavalinkLoad: Number.isFinite(lavalinkLoad) ? lavalinkLoad : null,
-    frameDeficit: Number.isFinite(frameDeficit) ? frameDeficit : null,
+    timestamp: now, players, playingPlayers: playing, status, healthScore,
     latencyMs: Number.isFinite(latencyMs) ? latencyMs : null
   };
   const sampleKey = "vl:obs:samples", eventKey = "vl:obs:events", lastKey = "vl:obs:last";
@@ -46,9 +46,15 @@ async function recordObservation(stats, latencyMs) {
     if (Number.isFinite(previous.playingPlayers) && Math.abs(playing - previous.playingPlayers) >= Math.max(3, Math.round(previous.playingPlayers * 0.25))) {
       await addEvent("Playing players " + (playing > previous.playingPlayers ? "rose" : "fell") + " from " + previous.playingPlayers + " to " + playing);
     }
+    if (Number.isFinite(previous.healthScore) && Math.abs(healthScore - previous.healthScore) >= 15) {
+      await addEvent("Node health score changed from " + previous.healthScore + " to " + healthScore, healthScore < previous.healthScore ? "warning" : "success");
+    }
   }
   await command("ZADD", sampleKey, String(now), JSON.stringify(sample));
   await command("ZREMRANGEBYSCORE", sampleKey, "-inf", String(now - 30 * 86400000));
+  // Keep the public analytics history in step with the shared observability samples.
+  await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(sample));
+  await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 30 * 86400000));
   const busyAt = playing > 0 ? now : Number(previous && previous.busyAt) || 0;
   await command("SET", lastKey, JSON.stringify({ ...sample, busyAt, active }));
   await command("ZREMRANGEBYSCORE", eventKey, "-inf", String(now - 30 * 86400000));
@@ -86,24 +92,33 @@ module.exports = async function handler(req, res) {
 
   try {
     const statsStarted = Date.now();
-    const [stats, info] = await Promise.all([
-      getJson(STATS_URL, 6000),
+    const statsRequest = getJson(STATS_URL, 6000).then(value => ({
+      value,
+      latencyMs: Date.now() - statsStarted
+    }));
+    const [statsResult, info] = await Promise.all([
+      statsRequest,
       getJson(`${REST}/v4/info`, 6000).catch(() => null) // node info is optional
     ]);
+    const stats = statsResult.value;
+    const statsLatency = statsResult.latencyMs;
+    const healthScore = calculateHealthScore(stats, statsLatency);
+    const healthStatus = statusForScore(healthScore);
 
     const totalPlayers = Number(stats.players) || 0;
-    const statsLatency = Date.now() - statsStarted;
     try { await recordObservation(stats, statsLatency); }
     catch (storageError) { console.error("Observability sample failed:", storageError.message); }
     return res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10"),
       res.status(200).json({
         // Lavalink v4's players count is the number of active player instances on this node.
-        // Expose it as totalConnections for dashboards that want a connected-player count.
         totalConnections: totalPlayers,
         totalPlayers,
         players: totalPlayers,
         playingPlayers: Number(stats.playingPlayers) || 0,
         uptime: stats.uptime,
+        latencyMs: statsLatency,
+        healthScore,
+        healthStatus,
         cpu: stats.cpu ?? null,
         memory: stats.memory ?? null,
         frameStats: stats.frameStats ?? null,
@@ -123,10 +138,13 @@ module.exports = async function handler(req, res) {
         const lock = await command("SET", "vl:obs:lock:" + minute, "1", "NX", "EX", "120");
         if (lock === "OK") {
           const last = JSON.parse(await command("GET", "vl:obs:last") || "null");
-          await command("ZADD", "vl:obs:samples", String(now), JSON.stringify({ timestamp: now, players: null, playingPlayers: null, status: "outage" }));
+          const outageSample = { timestamp: now, players: null, playingPlayers: null, status: "outage", healthScore: 0, latencyMs: null };
+          await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(outageSample));
           await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - 30 * 86400000));
-          if (!last || last.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline" }));
-          await command("SET", "vl:obs:last", JSON.stringify({ status: "outage", players: null, playingPlayers: null, busyAt: Number(last && last.busyAt) || 0, timestamp: now }));
+          await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(outageSample));
+          await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 30 * 86400000));
+          if (!last || last.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline", severity: "warning" }));
+          await command("SET", "vl:obs:last", JSON.stringify({ ...outageSample, busyAt: Number(last && last.busyAt) || 0 }));
         }
       }
     } catch (storageError) { console.error("Observability outage record failed:", storageError.message); }
