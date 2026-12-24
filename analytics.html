@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#070b11">
-  <meta name="description" content="Historical performance analytics for Vinster Lavalink.">
+  <meta name="description" content="Historical uptime, Lavalink response latency and node health analytics for Vinster Lavalink.">
   <title>Analytics — Vinster Lavalink</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
     <section class="page-hero">
       <p class="eyebrow">NODE TELEMETRY</p>
       <h1>Performance over time.</h1>
-      <p class="sub">Historical player counts and sampled service checks. Data is collected by a scheduled monitor and retained for up to 30 days.</p>
+      <p class="sub">Historical player activity, sampled uptime, Lavalink response latency and a transparent node health score. Monitoring samples are retained for up to 30 days.</p>
     </section>
     <section class="content-card">
       <div class="analytics-toolbar">
@@ -41,17 +41,43 @@
       <div><dt>Peak connected</dt><dd id="peakConnected">—</dd><p>Highest concurrent connected players.</p></div>
       <div><dt>Average playing</dt><dd id="averagePlaying">—</dd><p>Average during the selected period.</p></div>
       <div><dt>Average connected</dt><dd id="averageConnected">—</dd><p>Average connected players during the selected period.</p></div>
-      <div><dt>Successful checks</dt><dd id="successfulRate">—</dd><p>Operational and degraded checks, divided by recorded checks.</p></div>
-      <div><dt>Operational samples</dt><dd id="operationalSamples">—</dd><p>Checks without the configured high-load warning.</p></div>
-      <div><dt>Degraded samples</dt><dd id="degradedSamples">—</dd><p>Checks where the configured load threshold was reached.</p></div>
+      <div><dt>Successful checks</dt><dd id="successfulRate">—</dd><p>Operational and degraded checks divided by all recorded checks.</p></div>
+      <div><dt>Operational samples</dt><dd id="operationalSamples">—</dd><p>Checks without a health-score degradation.</p></div>
+      <div><dt>Degraded samples</dt><dd id="degradedSamples">—</dd><p>Checks where the health score fell below 85.</p></div>
       <div><dt>Outage samples</dt><dd id="outageSamples">—</dd><p>Checks where the node could not be reached.</p></div>
-      <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>Recorded monitoring runs in this period.</p></div>
+      <div><dt>Samples collected</dt><dd id="sampleCount">—</dd><p>Recorded monitoring samples in this period.</p></div>
       <div><dt>Latest sample</dt><dd id="lastSample">—</dd><p id="sampleWindow">No sample window available.</p></div>
     </dl>
+    <section class="content-card">
+      <div class="section-kicker">LATENCY MONITORING</div>
+      <h2>Lavalink response time</h2>
+      <p class="lede">Time taken for the protected Lavalink stats request, measured by the server. Lower is better.</p>
+      <div class="chart-legend"><span><i class="legend-dot playing"></i>Response latency (ms)</span></div>
+      <div class="history-chart"><canvas id="latencyHistoryChart" aria-label="Historical Lavalink response latency"></canvas></div>
+      <p class="chart-message" id="latencyChartMessage">Waiting for latency samples…</p>
+      <dl class="analytics-metrics">
+        <div><dt>Average latency</dt><dd id="averageLatency">—</dd><p>Mean response time for available samples.</p></div>
+        <div><dt>P95 latency</dt><dd id="p95Latency">—</dd><p>95% of measured requests were at or below this value.</p></div>
+        <div><dt>Minimum latency</dt><dd id="minimumLatency">—</dd><p>Fastest recorded response.</p></div>
+        <div><dt>Maximum latency</dt><dd id="maximumLatency">—</dd><p>Slowest recorded response.</p></div>
+      </dl>
+    </section>
+    <section class="content-card">
+      <div class="section-kicker">NODE HEALTH SCORE</div>
+      <h2 id="healthScoreHeading">Health score — / 100</h2>
+      <p class="lede">A calculated operational indicator based on Lavalink CPU load, response latency, audio frame deficits and player-count consistency. It is not a vendor SLA or a guarantee of playback quality.</p>
+      <div class="history-chart"><canvas id="healthHistoryChart" aria-label="Historical node health score from zero to one hundred"></canvas></div>
+      <p class="chart-message" id="healthChartMessage">Waiting for health-score samples…</p>
+      <dl class="analytics-metrics">
+        <div><dt>Latest health score</dt><dd id="latestHealthScore">—</dd><p>Most recent recorded score.</p></div>
+        <div><dt>Average health score</dt><dd id="averageHealthScore">—</dd><p>Average score for the selected period.</p></div>
+      </dl>
+      <p class="note">Scoring: starts at 100. CPU load, high response latency, audio frame deficits and inconsistent player counts apply documented deductions. An unreachable node scores 0. Scores below 85 are marked degraded.</p>
+    </section>
     <section class="content-card analytics-method">
       <div class="section-kicker">HOW TO READ THIS DATA</div>
       <h2>Sampled checks, not continuous uptime</h2>
-      <p class="lede">The scheduled collector currently runs once per day (00:00 UTC). Each point represents one check, not continuous monitoring. A successful-check rate is the share of recorded checks marked operational or degraded; it is not a percentage uptime SLA and cannot show outages between checks. Historical coverage depends on the collector and storage being configured and running.</p>
+      <p class="lede">The scheduled collector runs once per day (00:00 UTC). When the public dashboard requests live stats, the server also records at most one sample per minute. Each point represents a check, not continuous monitoring. The successful-check rate is the share of recorded checks marked operational or degraded; it is not an uptime SLA and cannot show outages between samples. Historical coverage depends on the collector, dashboard traffic and storage being configured and running.</p>
       <p class="note" id="dataCoverage">Loading data coverage…</p>
     </section>
   </main>
