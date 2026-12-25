@@ -5,7 +5,7 @@ const { calculateHealthScore, statusForScore } = require("./_health");
 
 const REST = (process.env.LAVALINK_REST_URL || "https://freelavalinkvinster.in").replace(/\/+$/, "");
 const STATS_URL = process.env.LAVALINK_STATS_URL || REST + "/v4/stats";
-const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 
 async function getStats() {
   if (!process.env.LAVALINK_PASSWORD) throw new Error("LAVALINK_PASSWORD is not configured");
