@@ -3,7 +3,8 @@ const { HISTORY_KEY, configured, command } = require("./_store");
 const RANGES = {
   "24h": 24 * 60 * 60 * 1000,
   "7d": 7 * 24 * 60 * 60 * 1000,
-  "30d": 30 * 24 * 60 * 60 * 1000
+  "30d": 30 * 24 * 60 * 60 * 1000,
+  "90d": 90 * 24 * 60 * 60 * 1000
 };
 
 module.exports = async function handler(req, res) {
@@ -71,7 +72,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       range,
-      retention: "30d",
+      retention: "90d",
       samples,
       summary: {
         sampleCount: samples.length,
