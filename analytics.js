@@ -140,5 +140,26 @@
   new ResizeObserver(drawAll).observe(canvas);
   new ResizeObserver(drawAll).observe($("latencyHistoryChart"));
   new ResizeObserver(drawAll).observe($("healthHistoryChart"));
+  async function loadIncidents() {
+    const host = $("incidentList");
+    if (!host) return;
+    try {
+      const response = await fetch("/api/incidents", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load incidents");
+      host.replaceChildren();
+      if (!data.incidents.length) { host.textContent = "No incidents recorded in the last 90 days."; return; }
+      data.incidents.forEach(item => {
+        const row = document.createElement("div"); row.className = "health-endpoint";
+        const info = document.createElement("div"), title = document.createElement("strong"), detail = document.createElement("p");
+        title.textContent = item.status === "resolved" ? "Resolved incident" : "Active " + item.severity + " incident";
+        detail.textContent = item.reason + " · Started " + dateTime(item.startedAt);
+        const meta = document.createElement("strong");
+        meta.textContent = item.resolvedAt ? "Duration: " + ms(item.durationMs) : "Ongoing · " + ms(Date.now() - item.startedAt);
+        info.append(title, detail); row.append(info, meta); host.append(row);
+      });
+    } catch (error) { host.textContent = error.message; }
+  }
+  loadIncidents();
   load();
 })();
