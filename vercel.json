@@ -21,9 +21,16 @@
     },
     "api/latency.js": {
       "maxDuration": 10
+    },
+    "api/traffic.js": {
+      "maxDuration": 20
     }
   },
   "rewrites": [
+    {
+      "source": "/traffic",
+      "destination": "/traffic.html"
+    },
     {
       "source": "/developer-tools",
       "destination": "/developer-tools.html"
