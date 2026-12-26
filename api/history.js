@@ -66,6 +66,10 @@ module.exports = async function handler(req, res) {
     const p95Latency = latencySamples.length
       ? latencySamples[Math.max(0, Math.ceil(latencySamples.length * 0.95) - 1)]
       : null;
+    const percentile = (values, p) => values.length ? values[Math.max(0, Math.ceil(values.length * p) - 1)] : null;
+    const p50Latency = percentile(latencySamples, 0.50);
+    const p90Latency = percentile(latencySamples, 0.90);
+    const p99Latency = percentile(latencySamples, 0.99);
     const averageHealthScore = scoreSamples.length
       ? Math.round(scoreSamples.reduce((sum, value) => sum + value, 0) / scoreSamples.length)
       : null;
@@ -87,7 +91,7 @@ module.exports = async function handler(req, res) {
         averageLatency,
         minimumLatency: latencySamples.length ? latencySamples[0] : null,
         maximumLatency: latencySamples.length ? latencySamples[latencySamples.length - 1] : null,
-        p95Latency,
+        p50Latency,\n        p90Latency,\n        p95Latency,\n        p99Latency,
         averageHealthScore,
         latestHealthScore: latestSample && latestSample.healthScore !== null && latestSample.healthScore !== undefined && Number.isFinite(Number(latestSample.healthScore)) ? Number(latestSample.healthScore) : null,
         latestHealthStatus: latestSample ? latestSample.status : null,
