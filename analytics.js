@@ -113,7 +113,10 @@
         : "No monitoring samples are available for this range yet.";
       $("sampleCount").textContent = fmt(summary.sampleCount);
       $("averageLatency").textContent = ms(summary.averageLatency);
-      $("p50Latency").textContent = ms(summary.p50Latency);\n      $("p90Latency").textContent = ms(summary.p90Latency);\n      $("p95Latency").textContent = ms(summary.p95Latency);\n      $("p99Latency").textContent = ms(summary.p99Latency);
+      $("p50Latency").textContent = ms(summary.p50Latency);
+      $("p90Latency").textContent = ms(summary.p90Latency);
+      $("p95Latency").textContent = ms(summary.p95Latency);
+      $("p99Latency").textContent = ms(summary.p99Latency);
       $("minimumLatency").textContent = ms(summary.minimumLatency);
       $("maximumLatency").textContent = ms(summary.maximumLatency);
       $("latestHealthScore").textContent = score(summary.latestHealthScore);
