@@ -145,7 +145,7 @@ module.exports = async function handler(req, res) {
           await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(outageSample));
           await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - 30 * 86400000));
           await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(outageSample));
-          await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 30 * 86400000));
+          await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 90 * 86400000));
           if (!last || last.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline", severity: "warning" }));
           await command("SET", "vl:obs:last", JSON.stringify({ ...outageSample, busyAt: Number(last && last.busyAt) || 0 }));
         }
