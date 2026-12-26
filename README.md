@@ -65,6 +65,7 @@ Create an Upstash Redis database and add these environment variables in Vercel â
 - `UPSTASH_REDIS_REST_URL`: the database HTTPS REST endpoint.
 - `UPSTASH_REDIS_REST_TOKEN`: the Upstash standard REST token. Keep this server-side; never use a read-only browser token here.
 - `CRON_SECRET`: a long random secret. Vercel Schedules sends it as a Bearer token to the collector route.
+- `DISCORD_ALERT_WEBHOOK_URL` (optional): a Discord channel webhook URL used for incident-start, severity-change and recovery alerts. Keep it server-side and never commit it to GitHub.
 
 Redeploy after adding or changing environment variables. Do not commit these values to GitHub.
 
@@ -77,7 +78,8 @@ If your Vercel project is on Pro and you want 15-minute analytics, change the cr
 ### Pages and APIs
 
 - `/docs`: developer connection guide. The public page lists the shared node connection details for both secure (443/TLS) and standard (9018/non-TLS) connections. Do not use this shared node password for any private service.
-- `/analytics`: site-wide player history and availability estimate from monitoring samples.
+- `/analytics`: site-wide player history, latency percentiles (P50/P90/P95/P99), incident history and availability estimate from monitoring samples.
+- `GET /api/incidents`: the latest 50 incidents, with start, recovery and duration data (90-day retention).
 - `GET /api/history?range=24h|7d|30d`: shared time-series data.
 - `GET /api/collect`: schedule target; requires `Authorization: Bearer <CRON_SECRET>`.\n- `POST /api/connection-check`: tests authenticated WebSocket handshakes on ports 443 and 9018.
 
