@@ -2,6 +2,7 @@ const {
   HISTORY_KEY, LAST_KEY, configured, command
 } = require("./_store");
 const { calculateHealthScore, statusForScore } = require("./_health");
+const { updateIncident } = require("./_incidents");
 
 const REST = (process.env.LAVALINK_REST_URL || "https://freelavalinkvinster.in").replace(/\/+$/, "");
 const STATS_URL = process.env.LAVALINK_STATS_URL || REST + "/v4/stats";
@@ -59,6 +60,7 @@ module.exports = async function handler(req, res) {
   if (upstreamError) {
     const message = String(upstreamError.message || "Unknown upstream error").slice(0, 300);
     console.error("Lavalink check failed:", message);
+    try { await updateIncident("outage", "Scheduled Lavalink check failed", now); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
     const outageSample = {
       timestamp: now,
       status: "outage",
@@ -92,6 +94,7 @@ module.exports = async function handler(req, res) {
   try {
     const healthScore = calculateHealthScore(stats, latencyMs);
     const status = statusForScore(healthScore);
+    try { await updateIncident(status, status === "degraded" ? "Scheduled health score " + healthScore + "/100" : null, now); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
     const sample = {
       timestamp: now,
       status,
