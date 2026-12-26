@@ -9,6 +9,18 @@
     },
     "api/collect.js": {
       "maxDuration": 20
+    },
+    "api/info.js": {
+      "maxDuration": 10
+    },
+    "api/capabilities.js": {
+      "maxDuration": 10
+    },
+    "api/health.js": {
+      "maxDuration": 10
+    },
+    "api/latency.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
