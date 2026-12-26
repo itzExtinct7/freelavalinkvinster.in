@@ -24,7 +24,9 @@
       <p class="sub">Use the connection details below to connect a Discord music bot to the Vinster Lavalink v4 node. Both connection options are supported.</p>
     </section>
 
-    <section class="content-card">
+    <nav class="docs-index content-card" aria-label="On this page"><strong>On this page</strong><a href="#connection-details">Connection details</a><a href="#configure-bot">Configure your bot</a><a href="#javascript-config">JavaScript example</a><a href="#connection-checks">Connection checks</a><a href="#status-api">Status API</a></nav>
+
+    <section class="content-card" id="connection-details">
       <div class="section-kicker">01 / NODE CONNECTION</div>
       <h2>Connection details</h2>
       <p class="lede">Choose either the secure WebSocket endpoint or the standard WebSocket endpoint. Both connect to the same Lavalink node.</p>
@@ -60,7 +62,7 @@
       <p class="callout"><strong>Use matching settings:</strong> Port <code>443</code> requires <code>secure: true</code>. Port <code>9018</code> requires <code>secure: false</code>. Do not combine the port from one option with the security setting from the other.</p>
     </section>
 
-    <section class="content-card">
+    <section class="content-card" id="configure-bot">
       <div class="section-kicker">02 / ENVIRONMENT VARIABLES</div>
       <h2>Configure your bot</h2>
       <p class="lede">Store the node settings in your bot host's environment variables. The following example uses the secure connection.</p>
@@ -78,7 +80,7 @@ LAVALINK_SECURE=false</code></pre>
       <p class="note">Keep your bot's environment file private. Do not commit unrelated bot credentials, Discord tokens, or other secrets to a public repository.</p>
     </section>
 
-    <section class="content-card">
+    <section class="content-card" id="javascript-config">
       <div class="section-kicker">03 / CLIENT CONFIGURATION</div>
       <h2>Example JavaScript configuration</h2>
       <p class="lede">Most Lavalink client libraries accept the same connection values, although option names and setup methods may differ. This example reads the values from environment variables.</p>
@@ -96,7 +98,21 @@ LAVALINK_SECURE=false</code></pre>
     </section>
 
 
-    <section class="content-card">
+    <section class="content-card" id="connection-checks">
+      <div class="section-kicker">04 / TROUBLESHOOTING</div>
+      <h2>Connection checks</h2>
+      <p class="lede">Check these settings before debugging your Lavalink client.</p>
+      <div class="endpoint-list">
+        <div><code>Port 443</code><span>Use <code>secure: true</code> for the TLS WebSocket endpoint.</span></div>
+        <div><code>Port 9018</code><span>Use <code>secure: false</code> for the standard WebSocket endpoint.</span></div>
+        <div><code>Host</code><span>Enter <code>freelavalinkvinster.in</code> without <code>https://</code> or a trailing path.</span></div>
+        <div><code>Password</code><span>Copy the password exactly and avoid leading or trailing spaces.</span></div>
+        <div><code>Client options</code><span>Check your library documentation for its expected node option names and configuration structure.</span></div>
+      </div>
+      <p class="note">If the node connects but playback does not start, check your bot&#39;s Discord voice permissions and the error reported by your Lavalink client.</p>
+    </section>
+
+    <section class="content-card" id="status-api">
       <div class="section-kicker">05 / STATUS AND MONITORING API</div>
       <h2>Public status endpoints</h2>
       <p class="lede">The status website provides read-only monitoring information. These endpoints are separate from the WebSocket connection used by your bot.</p>
@@ -122,7 +138,7 @@ LAVALINK_SECURE=false</code></pre>
       <p class="note"><strong>Metric definition:</strong> <code>totalConnections</code> is the Lavalink v4 <code>players</code> count (active player instances). It is not the number of raw TCP or WebSocket connections, nor the number of Discord bot processes. The status API is for monitoring and does not replace the Lavalink WebSocket connection.</p>
     </section>
   </main>
-  <footer><span>Sound that never stands still. Vinster Lavalink.</span><span>Developer documentation · Lavalink v4</span></footer>
+  <footer class="site-footer"><div class="footer-brand"><a class="brand" href="/" aria-label="FreeLavalinkVinster home"><span class="brand-symbol">V<span>.</span></span><span>Vinster <span class="brand-sub">Lavalink</span></span></a><p>Free public Lavalink v4 node.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="/docs">Connect</a><a href="/integrations">Integrations</a><a href="/analytics">Analytics</a><a href="/api-health">Status</a><a href="/help">Help</a><a href="/feedback">Feedback</a><a href="https://github.com/itzExtinct7/freelavalinkvinster.in" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><span class="footer-meta">Community Lavalink service · Lavalink v4</span></footer>
 </div>
 <script>
 document.querySelectorAll("[data-copy]").forEach(button => {
