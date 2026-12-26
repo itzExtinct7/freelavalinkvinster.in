@@ -38,10 +38,12 @@ async function updateIncident(status, reason, now = Date.now()) {
     active.severity = status;
     active.reason = reason || active.reason;
     await command("SET", KEY, JSON.stringify(active));
+    await command("ZREMRANGEBYSCORE", HISTORY, String(active.startedAt), String(active.startedAt));
     await command("ZADD", HISTORY, String(active.startedAt), JSON.stringify({ ...active, resolvedAt: null, durationMs: null }));
     await notify("Incident severity changed: " + active.reason, status);
   } else if (!unhealthy && active) {
     const resolved = { ...active, resolvedAt: now, durationMs: Math.max(0, now - active.startedAt), status: "resolved" };
+    await command("ZREMRANGEBYSCORE", HISTORY, String(active.startedAt), String(active.startedAt));
     await command("ZADD", HISTORY, String(active.startedAt), JSON.stringify(resolved));
     await command("DEL", KEY);
     await notify("Node recovered. Incident duration: " + Math.round(resolved.durationMs / 60000) + " minutes.", "recovered");
