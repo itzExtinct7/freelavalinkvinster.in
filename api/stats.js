@@ -1,5 +1,6 @@
 const { HISTORY_KEY, configured, command } = require("./_store");
 const { calculateHealthScore, statusForScore } = require("./_health");
+const { updateIncident } = require("./_incidents");
 
 async function recordObservation(stats, latencyMs) {
   if (!configured()) return;
@@ -54,7 +55,7 @@ async function recordObservation(stats, latencyMs) {
   await command("ZREMRANGEBYSCORE", sampleKey, "-inf", String(now - 30 * 86400000));
   // Keep the public analytics history in step with the shared observability samples.
   await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(sample));
-  await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 30 * 86400000));
+  await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 90 * 86400000));
   const busyAt = playing > 0 ? now : Number(previous && previous.busyAt) || 0;
   await command("SET", lastKey, JSON.stringify({ ...sample, busyAt, active }));
   await command("ZREMRANGEBYSCORE", eventKey, "-inf", String(now - 30 * 86400000));
@@ -106,6 +107,7 @@ module.exports = async function handler(req, res) {
     const healthStatus = statusForScore(healthScore);
 
     const totalPlayers = Number(stats.players) || 0;
+    try { await updateIncident(healthStatus, healthStatus === "degraded" ? "Node health score " + healthScore + "/100" : null); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
     try { await recordObservation(stats, statsLatency); }
     catch (storageError) { console.error("Observability sample failed:", storageError.message); }
     return res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10"),
@@ -139,6 +141,7 @@ module.exports = async function handler(req, res) {
         if (lock === "OK") {
           const last = JSON.parse(await command("GET", "vl:obs:last") || "null");
           const outageSample = { timestamp: now, players: null, playingPlayers: null, status: "outage", healthScore: 0, latencyMs: null };
+          try { await updateIncident("outage", "Lavalink stats endpoint unreachable", now); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
           await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(outageSample));
           await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - 30 * 86400000));
           await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(outageSample));
