@@ -13,9 +13,6 @@
     "api/info.js": {
       "maxDuration": 10
     },
-    "api/capabilities.js": {
-      "maxDuration": 10
-    },
     "api/health.js": {
       "maxDuration": 10
     },
@@ -27,6 +24,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/api/capabilities",
+      "destination": "/api/info"
+    },
     {
       "source": "/traffic",
       "destination": "/traffic.html"
