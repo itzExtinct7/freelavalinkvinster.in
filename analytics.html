@@ -58,7 +58,7 @@
       <p class="chart-message" id="latencyChartMessage">Waiting for latency samples…</p>
       <dl class="analytics-metrics">
         <div><dt>Average latency</dt><dd id="averageLatency">—</dd><p>Mean response time for available samples.</p></div>
-        <div><dt>P95 latency</dt><dd id="p95Latency">—</dd><p>95% of measured requests were at or below this value.</p></div>
+        <div><dt>P50 latency</dt><dd id="p50Latency">—</dd><p>Median response time.</p></div>\n        <div><dt>P90 latency</dt><dd id="p90Latency">—</dd><p>90% of measured requests were at or below this value.</p></div>\n        <div><dt>P95 latency</dt><dd id="p95Latency">—</dd><p>95% of measured requests were at or below this value.</p></div>\n        <div><dt>P99 latency</dt><dd id="p99Latency">—</dd><p>99% of measured requests were at or below this value.</p></div>
         <div><dt>Minimum latency</dt><dd id="minimumLatency">—</dd><p>Fastest recorded response.</p></div>
         <div><dt>Maximum latency</dt><dd id="maximumLatency">—</dd><p>Slowest recorded response.</p></div>
       </dl>
@@ -75,7 +75,7 @@
       </dl>
       <p class="note">Scoring: starts at 100. System or Lavalink CPU load deducts 7 points at 70%, 15 at 85%, or 25 at 95%. Latency deducts 7 points at 500 ms, 15 at 1,000 ms, or 25 at 2,000 ms. Audio frame deficits deduct 15 points; inconsistent player counts deduct 20. An unreachable node scores 0. Scores of 85 or lower are marked degraded. Missing metrics are not penalized.</p>
     </section>
-    <section class="content-card analytics-method">
+    <section class="content-card" id="incidentHistory">\n      <div class="section-kicker">INCIDENT MANAGEMENT</div>\n      <h2>Incident history</h2>\n      <p class="lede">Recorded outages and degraded periods, including start time, recovery and duration. Monitoring is sampled, so exact transition times may be approximate.</p>\n      <div id="incidentList" class="activity-feed" aria-live="polite">Loading incidents…</div>\n    </section>\n    <section class="content-card analytics-method">
       <div class="section-kicker">HOW TO READ THIS DATA</div>
       <h2>Sampled checks, not continuous uptime</h2>
       <p class="lede">The scheduled collector runs once per day (00:00 UTC). When the public dashboard requests live stats, the server also records at most one sample per minute. Each point represents a check, not continuous monitoring. The successful-check rate is the share of recorded checks marked operational or degraded; it is not an uptime SLA and cannot show outages between samples. Historical coverage depends on the collector, dashboard traffic and storage being configured and running.</p>
