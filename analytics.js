@@ -113,7 +113,7 @@
         : "No monitoring samples are available for this range yet.";
       $("sampleCount").textContent = fmt(summary.sampleCount);
       $("averageLatency").textContent = ms(summary.averageLatency);
-      $("p95Latency").textContent = ms(summary.p95Latency);
+      $("p50Latency").textContent = ms(summary.p50Latency);\n      $("p90Latency").textContent = ms(summary.p90Latency);\n      $("p95Latency").textContent = ms(summary.p95Latency);\n      $("p99Latency").textContent = ms(summary.p99Latency);
       $("minimumLatency").textContent = ms(summary.minimumLatency);
       $("maximumLatency").textContent = ms(summary.maximumLatency);
       $("latestHealthScore").textContent = score(summary.latestHealthScore);
@@ -128,7 +128,7 @@
     } catch (error) {
       samples = []; drawAll();
       $("chartMessage").textContent = error.message;
-      ["peakPlaying","averagePlaying","peakConnected","averageConnected","successfulRate","operationalSamples","degradedSamples","outageSamples","sampleCount","lastSample","sampleWindow","dataCoverage","averageLatency","p95Latency","minimumLatency","maximumLatency","latestHealthScore","averageHealthScore"].forEach(id => $(id).textContent = "—");
+      ["peakPlaying","averagePlaying","peakConnected","averageConnected","successfulRate","operationalSamples","degradedSamples","outageSamples","sampleCount","lastSample","sampleWindow","dataCoverage","averageLatency","p50Latency","p90Latency","p95Latency","p99Latency","minimumLatency","maximumLatency","latestHealthScore","averageHealthScore"].forEach(id => $(id).textContent = "—");
       $("healthScoreHeading").textContent = "Health score — / 100";
     }
   }
