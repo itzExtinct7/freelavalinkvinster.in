@@ -1,0 +1,40 @@
+name: Dispatch changelog Discord notifications
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - api/changelog.js
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify-subscribers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out changelog
+        uses: actions/checkout@v4
+      - name: Wait for the updated Vercel changelog and trigger delivery
+        shell: bash
+        run: |
+          expected_title="$(sed -n 's/.*title: "\([^"]*\)".*/\1/p' api/changelog.js | head -n 1)"
+          if [ -z "$expected_title" ]; then
+            echo "Could not determine the newest changelog title."
+            exit 1
+          fi
+
+          for attempt in $(seq 1 18); do
+            response="$(curl --silent --show-error --fail https://freelavalinkvinster.in/api/changelog || true)"
+            if printf '%s' "$response" | grep -Fq "$expected_title"; then
+              echo "Updated changelog is live. Discord notifications have been dispatched."
+              exit 0
+            fi
+            echo "Waiting for Vercel deployment (attempt $attempt/18)..."
+            sleep 20
+          done
+
+          echo "The updated changelog did not become available within the polling window."
+          exit 1
