@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { command, configured } = require("./_store");
 
 const PROJECT_ID = "prj_4bluJbAh1UyAvQO3dXHeygrnN1Oj";
 const TEAM_ID = "team_h9dVvd3o9XpNIu95iYmJP6UQ";
@@ -46,6 +47,15 @@ module.exports = async function handler(req, res) {
   }
   if (req.method === "POST") {
     const action = req.body?.action;
+    if (action === "remove-webhook") {
+      if (!validSession(req, secret)) return json(res, 401, { error: "Authentication required." });
+      const key = typeof req.body.key === "string" ? req.body.key : "";
+      if (!/^[a-f0-9]{64}$/.test(key)) return json(res, 400, { error: "Invalid subscription identifier." });
+      try {
+        const removed = await command("HDEL", "vl:changelog:subscribers", key);
+        return json(res, 200, { ok: true, removed: Number(removed) || 0 });
+      } catch (error) { return json(res, 502, { error: "Could not remove subscription." }); }
+    }
     if (action === "logout") {
       res.setHeader("Set-Cookie", COOKIE + "=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
       return json(res, 200, { ok: true });
@@ -62,6 +72,21 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") return json(res, 405, { error: "Method not allowed." });
   if (!validSession(req, secret)) return json(res, 401, { error: "Authentication required." });
 
+  if (req.query.section === "webhooks") {
+    if (!configured()) return json(res, 503, { error: "Webhook storage is not configured." });
+    try {
+      const raw = await command("HGETALL", "vl:changelog:subscribers");
+      const webhooks = [];
+      if (Array.isArray(raw)) for (let i = 0; i + 1 < raw.length; i += 2) {
+        try {
+          const data = JSON.parse(raw[i + 1]);
+          const url = new URL(data.url);
+          webhooks.push({ key: raw[i], host: url.hostname, webhookId: url.pathname.split("/")[3] || "Unknown", lastUpdate: data.lastId || null });
+        } catch {}
+      }
+      return json(res, 200, { total: webhooks.length, webhooks });
+    } catch (error) { return json(res, 502, { error: "Could not load webhook subscriptions." }); }
+  }
   const days = Math.min(90, Math.max(1, Number(req.query.days) || 30));
   const until = new Date().toISOString();
   const since = new Date(Date.now() - days * 86400000).toISOString();
