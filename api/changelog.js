@@ -7,16 +7,6 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
-    version: "TEST",
-    date: "2026-12-29",
-    category: "General",
-    title: "Webhook notification design retest",
-    description: "A fresh test of the redesigned Discord changelog embeds and private delivery report.",
-    changes: [
-      { label: "Verification", items: ["Testing the updated rich embed layout", "Checking subscriber delivery and private admin reporting"] }
-    ]
-  },
-  {
     version: "INCIDENT",
     date: "2026-12-29",
     category: "Service Incident",
