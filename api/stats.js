@@ -1,8 +1,6 @@
 const { HISTORY_KEY, configured, command } = require("./_store");
 const { calculateHealthScore, statusForScore } = require("./_health");
 const { updateIncident } = require("./_incidents");
-const { notifyNewEntries } = require("./_changelog-notify");
-const changelogEntries = require("./changelog").entries;
 
 async function recordObservation(stats, latencyMs) {
   if (!configured()) return;
@@ -110,8 +108,6 @@ module.exports = async function handler(req, res) {
 
     const totalPlayers = Number(stats.players) || 0;
     try { await updateIncident(healthStatus, healthStatus === "degraded" ? "Node health score " + healthScore + "/100" : null); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
-    try { await notifyNewEntries(changelogEntries); }
-    catch (notificationError) { console.error("Changelog notification dispatch failed:", notificationError.message); }
     try { await recordObservation(stats, statsLatency); }
     catch (storageError) { console.error("Observability sample failed:", storageError.message); }
     return res.setHeader("Cache-Control", "public, max-age=0, s-maxage=4, stale-while-revalidate=10"),
