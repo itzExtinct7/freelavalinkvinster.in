@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const { configured, command } = require("./_store");
 const { notifyNewEntries, feedId } = require("./_changelog-notify");
 
-// Publish release notes by adding entries here. Keep dates in ISO 8601 format.
+// Publish release notes by adding new entries at the TOP of this array. Keep dates in ISO 8601 format.
 const maintenance = [];
 const entries = [
   {
@@ -58,6 +58,12 @@ async function subscribe(req, res) {
   const webhook = typeof req.body?.webhook === "string" ? req.body.webhook.trim() : "";
   if (!validWebhook(webhook)) return send(res, 400, { error: "Enter a valid Discord webhook URL." });
   try {
+    const forwarded = req.headers["x-forwarded-for"];
+    const ip = (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") || req.socket?.remoteAddress || "unknown";
+    const rateKey = "vl:changelog:subscribe-rate:" + crypto.createHash("sha256").update(ip).digest("hex").slice(0, 24);
+    const attempts = Number(await command("INCR", rateKey)) || 0;
+    if (attempts === 1) await command("EXPIRE", rateKey, 3600);
+    if (attempts > 6) return send(res, 429, { error: "Too many subscription attempts. Please try again later." });
     const check = await fetch(webhook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -71,7 +77,7 @@ async function subscribe(req, res) {
     const key = crypto.createHash("sha256").update(webhook).digest("hex");
     const count = Number(await command("HLEN", "vl:changelog:subscribers")) || 0;
     const existing = await command("HGET", "vl:changelog:subscribers", key);
-    if (!existing && count >= 250) return send(res, 503, { error: "The notification subscriber limit has been reached." });
+    if (!existing && count >= 100) return send(res, 503, { error: "The notification subscriber limit has been reached." });
     const unsubscribeToken = crypto.randomBytes(32).toString("base64url");
     const tokenHash = crypto.createHash("sha256").update(unsubscribeToken).digest("hex");
     await command("HSET", "vl:changelog:subscribers", key, JSON.stringify({
