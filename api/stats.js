@@ -53,12 +53,15 @@ async function recordObservation(stats, latencyMs) {
   }
   await command("ZADD", sampleKey, String(now), JSON.stringify(sample));
   await command("ZREMRANGEBYSCORE", sampleKey, "-inf", String(now - 30 * 86400000));
+  await command("ZREMRANGEBYRANK", sampleKey, "0", "-10001");
   // Keep the public analytics history in step with the shared observability samples.
   await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(sample));
   await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 90 * 86400000));
+  await command("ZREMRANGEBYRANK", HISTORY_KEY, "0", "-10001");
   const busyAt = playing > 0 ? now : Number(previous && previous.busyAt) || 0;
   await command("SET", lastKey, JSON.stringify({ ...sample, busyAt, active }));
   await command("ZREMRANGEBYSCORE", eventKey, "-inf", String(now - 30 * 86400000));
+  await command("ZREMRANGEBYRANK", eventKey, "0", "-2001");
 }
 
 // GET /api/stats — public Lavalink v4 statistics plus node info (version, sources, plugins).
@@ -144,9 +147,12 @@ module.exports = async function handler(req, res) {
           try { await updateIncident("outage", "Lavalink stats endpoint unreachable", now); } catch (incidentError) { console.error("Incident update failed:", incidentError.message); }
           await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(outageSample));
           await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - 30 * 86400000));
+          await command("ZREMRANGEBYRANK", "vl:obs:samples", "0", "-10001");
           await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(outageSample));
           await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - 90 * 86400000));
+          await command("ZREMRANGEBYRANK", HISTORY_KEY, "0", "-10001");
           if (!last || last.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline", severity: "warning" }));
+          await command("ZREMRANGEBYRANK", "vl:obs:events", "0", "-2001");
           await command("SET", "vl:obs:last", JSON.stringify({ ...outageSample, busyAt: Number(last && last.busyAt) || 0 }));
         }
       }
