@@ -7,6 +7,16 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
+    version: "TEST",
+    date: "2026-12-29",
+    category: "General",
+    title: "Webhook notification delivery test",
+    description: "This is a temporary test announcement to verify that subscribed Discord channels receive changelog notifications and that the private delivery monitoring report is generated.",
+    changes: [
+      { label: "Test details", items: ["Temporary notification test", "No service behaviour or Lavalink node configuration has changed"] }
+    ]
+  },
+  {
     version: "INCIDENT",
     date: "2026-12-29",
     category: "Service Incident",
