@@ -6,8 +6,6 @@ const endpoints={
  "/api/routeplanner":{title:"Route planner summary",description:"Read-only route-planner status summary."},
  "/api/info":{title:"Node information",description:"Lavalink version, runtime, build and installed plugins."},
  "/api/capabilities":{title:"Node capabilities",description:"Available source managers, plugins and audio library."},
- "/api/health":{title:"Health check",description:"Checks Lavalink reachability and stats response."},
- "/api/latency":{title:"REST latency",description:"Single REST round-trip measurement to Lavalink."},
  "/api/history?range=24h":{title:"Historical samples",description:"Shared monitoring history for the last 24 hours."}
 };
 function pretty(value){return JSON.stringify(value,null,2)}
