@@ -72,6 +72,7 @@ module.exports = async function handler(req, res) {
 
     await command("ZADD", HISTORY_KEY, String(now), JSON.stringify(outageSample));
     await command("ZREMRANGEBYSCORE", HISTORY_KEY, "-inf", String(now - RETENTION_MS));
+    await command("ZREMRANGEBYRANK", HISTORY_KEY, "0", "-10001");
     await command("SET", LAST_KEY, JSON.stringify({
       ...outageSample,
       online: false,
@@ -82,6 +83,7 @@ module.exports = async function handler(req, res) {
       const obsLast = parseLast(await command("GET", "vl:obs:last"));
       await command("ZADD", "vl:obs:samples", String(now), JSON.stringify(outageSample));
       await command("ZREMRANGEBYSCORE", "vl:obs:samples", "-inf", String(now - RETENTION_MS));
+      await command("ZREMRANGEBYRANK", "vl:obs:samples", "0", "-10001");
       if (!obsLast || obsLast.status !== "outage") await command("ZADD", "vl:obs:events", String(now), JSON.stringify({ timestamp: now, message: "Node went offline", severity: "warning" }));
       await command("SET", "vl:obs:last", JSON.stringify({
         ...outageSample,
@@ -132,6 +134,7 @@ module.exports = async function handler(req, res) {
       const busyAt = sample.playingPlayers > 0 ? now : Number(obsLast && obsLast.busyAt) || 0;
       await command("SET", "vl:obs:last", JSON.stringify({ ...sample, busyAt }));
       await command("ZREMRANGEBYSCORE", "vl:obs:events", "-inf", String(now - RETENTION_MS));
+      await command("ZREMRANGEBYRANK", "vl:obs:events", "0", "-2001");
     }
 
     return res.status(200).json({ ok: true, sample, stored: true });
