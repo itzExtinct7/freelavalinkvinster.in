@@ -32,7 +32,7 @@ async function sendAdminSummary(counts, entryCount) {
         !/^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname)) return;
     const lines = [
       "📬 **FreeLavalinkVinster — Delivery report**",
-      "Updates processed: " + entryCount,
+      "Successful notification deliveries: " + entryCount,
       "Delivered: " + counts.delivered,
       "Failed: " + counts.failed,
       "Rate limited: " + counts.rate_limited,
