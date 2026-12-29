@@ -17,6 +17,12 @@
 <section id="dashboard" hidden>
 <div class="traffic-head"><div><p class="eyebrow">PRIVATE ANALYTICS</p><h1>Website traffic</h1><p class="traffic-muted">Data from your existing Vercel Web Analytics.</p></div><button id="logout" class="traffic-btn secondary">Sign out</button></div>
 <div class="traffic-card"><div class="traffic-head" style="margin:0"><div><strong>Reporting period</strong><p class="traffic-muted">Production traffic · Vercel aggregated data</p></div><div class="traffic-tools"><button data-days="1">24h</button><button data-days="7">7 days</button><button data-days="30" class="active">30 days</button><button data-days="90">90 days</button></div></div></div>
+<section class="traffic-card" id="webhookManager">
+<div class="traffic-head" style="margin:0"><div><p class="eyebrow">NOTIFICATIONS</p><h2>Discord webhook subscriptions</h2><p class="traffic-muted">Manage channels subscribed to changelog and service updates.</p></div><button id="refreshWebhooks" class="traffic-btn secondary" type="button">Refresh</button></div>
+<div class="traffic-stats" style="margin-top:16px"><div class="traffic-stat"><span>Active subscriptions</span><strong id="webhookTotal">—</strong></div><div class="traffic-stat"><span>Management</span><strong style="font-size:1rem">Admin only</strong></div></div>
+<ul id="webhookList" class="traffic-list"><li><span>Sign in to load subscriptions.</span></li></ul>
+<p id="webhookMessage" class="traffic-muted" role="status"></p>
+</section>
 <div class="traffic-stats"><div class="traffic-stat"><span>Unique visitors</span><strong id="visitors">—</strong></div><div class="traffic-stat"><span>Page views</span><strong id="pageviews">—</strong></div><div class="traffic-stat"><span>Pages tracked</span><strong id="pageCount">—</strong></div><div class="traffic-stat"><span>Referrer sources</span><strong id="refCount">—</strong></div></div>
 <section class="traffic-card"><h2>Traffic over time</h2><canvas id="trafficChart" class="traffic-chart" aria-label="Daily visitors and page views chart"></canvas></section>
 <div class="traffic-lists"><section class="traffic-card"><h2>Top pages</h2><ul id="pages" class="traffic-list"></ul></section><section class="traffic-card"><h2>Top referrers</h2><ul id="referrers" class="traffic-list"></ul></section><section class="traffic-card"><h2>Top countries</h2><ul id="countries" class="traffic-list"></ul></section><section class="traffic-card"><h2>Devices</h2><ul id="devices" class="traffic-list"></ul></section></div>
@@ -28,9 +34,35 @@ const $=id=>document.getElementById(id);let selectedDays=30;
 function number(v){return Number(v||0).toLocaleString()}
 function rows(el,data,key){const list=$(el);list.innerHTML="";if(!Array.isArray(data)||!data.length){list.innerHTML="<li><span>No data for this period</span><span>—</span>";return}for(const item of data){const li=document.createElement("li"),name=document.createElement("span"),value=document.createElement("strong");name.textContent=item[key]||"(direct / unknown)";value.textContent=number(item.visitors??item.pageviews);li.append(name,value);list.append(li)}}
 function draw(data){const canvas=$("trafficChart"),ctx=canvas.getContext("2d"),dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const points=Array.isArray(data)?data:[],max=Math.max(1,...points.map(p=>Number(p.pageviews||0)),...points.map(p=>Number(p.visitors||0)));ctx.font="11px sans-serif";ctx.fillStyle="#8d9aa2";ctx.strokeStyle="#263442";for(let i=0;i<4;i++){const y=12+(h-35)*i/3;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(w-8,y);ctx.stroke();ctx.fillText(Math.round(max*(1-i/3)),2,y+4)}function line(field,color){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();points.forEach((p,i)=>{const x=34+(w-46)*(points.length<2?0:i/(points.length-1)),y=h-22-(h-42)*Number(p[field]||0)/max;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}line("pageviews","#c7f36b");line("visitors","#65dfcf");ctx.fillStyle="#8d9aa2";ctx.fillText("Page views",36,h-3);ctx.fillStyle="#65dfcf";ctx.fillText("Visitors",112,h-3)}
-async function load(){const r=await fetch("/api/traffic?days="+selectedDays,{credentials:"same-origin"});const d=await r.json();if(r.status===401){$("dashboard").hidden=true;$("loginPanel").hidden=false;return false}if(!r.ok)throw new Error(d.error||"Could not load analytics");$("visitors").textContent=number(d.totals?.visitors);$("pageviews").textContent=number(d.totals?.pageviews);$("pageCount").textContent=number(d.pages?.length);$("refCount").textContent=number(d.referrers?.length);rows("pages",d.pages,"requestPath");rows("referrers",d.referrers,"referrerHostname");rows("countries",d.countries,"country");rows("devices",d.devices,"deviceType");draw(d.daily);return true}
+async function loadWebhooks(){
+ const list=$("webhookList"),message=$("webhookMessage");
+ list.innerHTML="<li><span>Loading subscriptions…</span></li>";message.textContent="";
+ const r=await fetch("/api/traffic?section=webhooks",{credentials:"same-origin"}),d=await r.json();
+ if(r.status===401){$("dashboard").hidden=true;$("loginPanel").hidden=false;return}
+ if(!r.ok)throw new Error(d.error||"Could not load subscriptions");
+ $("webhookTotal").textContent=number(d.total);list.innerHTML="";
+ if(!d.webhooks.length){list.innerHTML="<li><span>No active webhook subscriptions.</span></li>";return}
+ for(const item of d.webhooks){
+  const li=document.createElement("li"),info=document.createElement("span"),button=document.createElement("button");
+  info.textContent=item.host+" · ID "+item.webhookId;
+  button.type="button";button.className="traffic-btn secondary";button.textContent="Unsubscribe";
+  button.addEventListener("click",async()=>{
+   if(!confirm("Remove this Discord webhook subscription? It will stop receiving future updates."))return;
+   button.disabled=true;
+   try{
+    const response=await fetch("/api/traffic",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"remove-webhook",key:item.key})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"Removal failed");
+    message.textContent=result.removed?"Webhook subscription removed.":"Subscription was already removed.";
+    await loadWebhooks();
+   }catch(error){message.textContent=error.message;button.disabled=false}
+  });
+  li.append(info,button);list.append(li);
+ }
+}
+async function load(){const r=await fetch("/api/traffic?days="+selectedDays,{credentials:"same-origin"});const d=await r.json();if(r.status===401){$("dashboard").hidden=true;$("loginPanel").hidden=false;return false}if(!r.ok)throw new Error(d.error||"Could not load analytics");$("visitors").textContent=number(d.totals?.visitors);$("pageviews").textContent=number(d.totals?.pageviews);$("pageCount").textContent=number(d.pages?.length);$("refCount").textContent=number(d.referrers?.length);rows("pages",d.pages,"requestPath");rows("referrers",d.referrers,"referrerHostname");rows("countries",d.countries,"country");rows("devices",d.devices,"deviceType");draw(d.daily);await loadWebhooks();return true}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";const r=await fetch("/api/traffic",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"login",password:$("password").value})});const d=await r.json();if(!r.ok){$("loginError").textContent=d.error||"Sign in failed";return}$("password").value="";$("loginPanel").hidden=true;$("dashboard").hidden=false;try{const ok=await load();if(!ok)$("loginPanel").hidden=false}catch(err){$("loginError").textContent=err.message}});
 $("logout").addEventListener("click",async()=>{await fetch("/api/traffic",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})});$("dashboard").hidden=true;$("loginPanel").hidden=false});
+$("refreshWebhooks").addEventListener("click",()=>loadWebhooks().catch(e=>$("webhookMessage").textContent=e.message));
 document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",async()=>{selectedDays=Number(b.dataset.days);document.querySelectorAll("[data-days]").forEach(x=>x.classList.toggle("active",x===b));try{await load()}catch(e){alert(e.message)}}));
 (async()=>{try{const ok=await load();if(ok){$("loginPanel").hidden=true;$("dashboard").hidden=false}}catch(e){$("loginError").textContent=e.message}})();
 </script>
