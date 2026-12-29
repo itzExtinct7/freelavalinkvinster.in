@@ -7,6 +7,17 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
+    version: "SERVICE UPDATE",
+    date: "2026-12-29",
+    category: "Service Update",
+    title: "Lavalink node is back online and operating normally",
+    description: "The Lavalink node is back online and currently working properly. Connections and playback requests can resume. Thank you for your patience during the earlier disruption.",
+    changes: [
+      { label: "Current status", items: ["Lavalink node is online", "The service is currently operating normally", "You can reconnect your music bot and resume playback"] },
+      { label: "Note", items: ["If your bot is still showing an old connection error, reconnect it or restart its Lavalink client."] }
+    ]
+  },
+  {
     version: "INCIDENT",
     date: "2026-12-29",
     category: "Service Incident",
