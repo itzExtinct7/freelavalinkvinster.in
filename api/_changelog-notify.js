@@ -76,12 +76,9 @@ async function notifyNewEntries(entries) {
       if (!data || typeof data.url !== "string") return;
       const previousIndex = entries.findIndex(item => feedId(item) === data.lastId);
       if (previousIndex === 0) return;
-      if (previousIndex < 0) {
-        data.lastId = newestId;
-        await command("HSET", SUBSCRIBERS_KEY, key, JSON.stringify(data));
-        return;
-      }
-      const pending = entries.slice(0, previousIndex).reverse();
+      // If the stored marker is no longer in the feed, deliver only the newest entry.
+      // This lets existing subscribers receive a fresh announcement after an older test entry is removed.
+      const pending = previousIndex < 0 ? [entries[0]] : entries.slice(0, previousIndex).reverse();
       for (const entry of pending) {
         const category = String(entry.category || "Project update").slice(0, 80);
         const palette = {
