@@ -13,6 +13,16 @@ const entries = [
     ]
   },
   {
+    version: "PLUGIN UPDATE",
+    date: "2026-12-29",
+    category: "Feature",
+    title: "LavaLyrics plugin added and updated",
+    description: "The LavaLyrics plugin has been added and updated on the Lavalink node, giving compatible music bots a unified way to retrieve lyrics for tracks.",
+    changes: [
+      { label: "What this enables", items: ["Fetch lyrics for the track currently playing through the Lavalink lyrics API", "Return plain-text lyrics or timestamped lines when the configured lyrics providers supply them", "Support live, line-by-line lyrics events for compatible clients", "Use configured lyrics sources and provider plugins, with availability depending on the sources enabled on the node"] }
+    ]
+  },
+  {
     version: "1.1.0",
     date: "2026-12-29",
     category: "Feature",
