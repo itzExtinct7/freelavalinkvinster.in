@@ -3,6 +3,16 @@
 const maintenance = [];
 const entries = [
   {
+    version: "INCIDENT",
+    date: "2026-12-29",
+    category: "Service Incident",
+    title: "Ongoing AWS infrastructure issue",
+    description: "The service has been affected by an AWS-related infrastructure issue. The disruption began at approximately 7:04 AM IST and was still ongoing at 12:00 PM IST. This is an upstream infrastructure issue outside our direct control, so we are unable to resolve it ourselves and must wait for the provider-side issue to be addressed.",
+    changes: [
+      { label: "Incident details", items: ["Started: 7:04 AM IST", "Status: Ongoing as of 12:00 PM IST", "Cause: AWS-related infrastructure issue (not independently verified by this status page)", "Resolution: Awaiting recovery of the affected AWS infrastructure"] }
+    ]
+  },
+  {
     version: "1.1.0",
     date: "2026-12-29",
     category: "Feature",
