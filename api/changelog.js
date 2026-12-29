@@ -1,4 +1,8 @@
 "use strict";
+const crypto = require("crypto");
+const { configured, command } = require("./_store");
+const { notifyNewEntries, feedId } = require("./_changelog-notify");
+
 // Publish release notes by adding entries here. Keep dates in ISO 8601 format.
 const maintenance = [];
 const entries = [
@@ -34,8 +38,93 @@ const entries = [
     ]
   }
 ];
-module.exports = function handler(req, res) {
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
-  if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "Method not allowed" }); }
+
+function send(res, status, data) {
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(status).json(data);
+}
+function validWebhook(value) {
+  if (typeof value !== "string" || value.length > 500) return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === "https:" && (host === "discord.com" || host.endsWith(".discord.com") || host === "discordapp.com") &&
+      url.port === "" && !url.username && !url.password && !url.search && !url.hash &&
+      /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname);
+  } catch { return false; }
+}
+async function subscribe(req, res) {
+  if (!configured()) return send(res, 503, { error: "Subscriptions are temporarily unavailable. Please try again later." });
+  const webhook = typeof req.body?.webhook === "string" ? req.body.webhook.trim() : "";
+  if (!validWebhook(webhook)) return send(res, 400, { error: "Enter a valid Discord webhook URL." });
+  try {
+    const check = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: "✅ **FreeLavalinkVinster updates connected!** This channel will receive new changelog entries and announcements automatically.",
+        allowed_mentions: { parse: [] }
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!check.ok) return send(res, 400, { error: "Discord could not deliver the test message. Check the webhook URL and try again." });
+    const key = crypto.createHash("sha256").update(webhook).digest("hex");
+    const count = Number(await command("HLEN", "vl:changelog:subscribers")) || 0;
+    const existing = await command("HGET", "vl:changelog:subscribers", key);
+    if (!existing && count >= 250) return send(res, 503, { error: "The notification subscriber limit has been reached." });
+    const unsubscribeToken = crypto.randomBytes(32).toString("base64url");
+    const tokenHash = crypto.createHash("sha256").update(unsubscribeToken).digest("hex");
+    await command("HSET", "vl:changelog:subscribers", key, JSON.stringify({
+      url: webhook, tokenHash, lastId: entries.length ? feedId(entries[0]) : null
+    }));
+    return send(res, 201, {
+      ok: true,
+      message: "Webhook verified. This channel is subscribed to future changelog updates and announcements.",
+      unsubscribeToken
+    });
+  } catch (error) {
+    console.error("Changelog subscription failed:", error.message);
+    return send(res, 502, { error: "Could not save the subscription. Please try again later." });
+  }
+}
+async function unsubscribe(req, res) {
+  if (!configured()) return send(res, 503, { error: "Subscriptions are temporarily unavailable." });
+  const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+  if (token.length < 32 || token.length > 100) return send(res, 400, { error: "Enter your unsubscribe token." });
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  try {
+    const raw = await command("HGETALL", "vl:changelog:subscribers");
+    if (Array.isArray(raw)) {
+      for (let i = 0; i + 1 < raw.length; i += 2) {
+        try {
+          if (JSON.parse(raw[i + 1]).tokenHash === tokenHash) {
+            await command("HDEL", "vl:changelog:subscribers", raw[i]);
+            return send(res, 200, { ok: true, message: "This Discord channel has been unsubscribed." });
+          }
+        } catch {}
+      }
+    }
+    return send(res, 404, { error: "No subscription matched that token." });
+  } catch (error) {
+    console.error("Changelog unsubscribe failed:", error.message);
+    return send(res, 502, { error: "Could not remove the subscription. Please try again later." });
+  }
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method === "POST") {
+    const action = req.body?.action;
+    if (action === "subscribe") return subscribe(req, res);
+    if (action === "unsubscribe") return unsubscribe(req, res);
+    return send(res, 400, { error: "Choose subscribe or unsubscribe." });
+  }
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET, POST");
+    return send(res, 405, { error: "Method not allowed" });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  try { await notifyNewEntries(entries); }
+  catch (error) { console.error("Changelog notification dispatch failed:", error.message); }
   return res.status(200).json({ entries, maintenance });
 };
+module.exports.entries = entries;
