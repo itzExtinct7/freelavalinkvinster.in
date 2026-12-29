@@ -29,6 +29,14 @@
       "destination": "/api/info"
     },
     {
+      "source": "/status",
+      "destination": "/status.html"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/changelog.html"
+    },
+    {
       "source": "/traffic",
       "destination": "/traffic.html"
     },
