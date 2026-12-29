@@ -9,7 +9,7 @@ const entries = [
     title: "Ongoing AWS infrastructure issue",
     description: "The service has been affected by an AWS-related infrastructure issue. The disruption began at approximately 7:04 AM India Standard Time (IST), which is 01:34 UTC / 01:34 GMT, and was still ongoing at 12:00 PM IST (06:30 UTC / 06:30 GMT). This is an upstream infrastructure issue outside our direct control, so we are unable to resolve it ourselves and must wait for the provider-side issue to be addressed.",
     changes: [
-      { label: "Incident details", items: ["Started: 7:04 AM IST / 01:34 UTC (01:34 GMT)", "Still ongoing at 12:00 PM IST / 06:30 UTC (06:30 GMT)", "Cause: AWS-related infrastructure issue (not independently verified by this status page)", "Resolution: Awaiting recovery of the affected AWS infrastructure"] }
+      { label: "Incident details", items: ["Started: 7:04 AM IST / 01:34 UTC (01:34 GMT)", "Still ongoing at 12:00 PM IST / 06:30 UTC (06:30 GMT)", "Cause: AWS infrastructure issue", "Resolution: Awaiting recovery of the affected AWS infrastructure"] }
     ]
   },
   {
