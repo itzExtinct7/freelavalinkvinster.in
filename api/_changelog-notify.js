@@ -30,18 +30,26 @@ async function sendAdminSummary(counts, entryCount) {
     const url = new URL(webhook);
     if (url.protocol !== "https:" || !["discord.com", "discordapp.com"].includes(url.hostname.toLowerCase()) ||
         !/^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname)) return;
-    const lines = [
-      "📬 **FreeLavalinkVinster — Delivery report**",
-      "Successful notification deliveries: " + entryCount,
-      "Delivered: " + counts.delivered,
-      "Failed: " + counts.failed,
-      "Rate limited: " + counts.rate_limited,
-      "Inactive webhooks removed: " + counts.disabled
-    ];
     await fetch(webhook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: lines.join("\n"), allowed_mentions: { parse: [] } }),
+      body: JSON.stringify({
+        embeds: [{
+          title: "📬 Webhook delivery report",
+          description: "Changelog notification delivery summary for FreeLavalinkVinster.",
+          color: counts.failed || counts.rate_limited ? 0xF59E0B : 0x65DFCF,
+          fields: [
+            { name: "✅ Delivered", value: String(counts.delivered), inline: true },
+            { name: "❌ Failed", value: String(counts.failed), inline: true },
+            { name: "⏳ Rate limited", value: String(counts.rate_limited), inline: true },
+            { name: "🧹 Inactive webhooks removed", value: String(counts.disabled), inline: true },
+            { name: "Successful notification deliveries", value: String(entryCount), inline: true }
+          ],
+          footer: { text: "FreeLavalinkVinster • Private monitoring" },
+          timestamp: new Date().toISOString()
+        }],
+        allowed_mentions: { parse: [] }
+      }),
       signal: AbortSignal.timeout(5000)
     });
   } catch (error) {
@@ -75,19 +83,35 @@ async function notifyNewEntries(entries) {
       }
       const pending = entries.slice(0, previousIndex).reverse();
       for (const entry of pending) {
-        const lines = [
-          "**FreeLavalinkVinster — New update**",
-          "**" + String(entry.title || "Project update").slice(0, 180) + "**",
-          entry.category ? "Category: " + String(entry.category).slice(0, 80) : "",
-          entry.description ? String(entry.description).slice(0, 900) : "",
-          "Published: " + String(entry.date || "Date not specified"),
-          "Read more: https://freelavalinkvinster.in/changelog"
-        ].filter(Boolean);
+        const category = String(entry.category || "Project update").slice(0, 80);
+        const palette = {
+          "Service Incident": 0xEF4444, "Maintenance": 0xF59E0B,
+          "Feature": 0xC7F36B, "Improvement": 0x65DFCF,
+          "Fix": 0xF97316, "Security": 0xA78BFA, "General": 0x60A5FA
+        };
+        const changes = Array.isArray(entry.changes) ? entry.changes.slice(0, 5).map(group => {
+          const items = Array.isArray(group.items) ? group.items.slice(0, 5).map(item => "• " + String(item).slice(0, 180)).join("\\n") : "";
+          return items ? "**" + String(group.label || "Details").slice(0, 80) + "**\\n" + items : "";
+        }).filter(Boolean).join("\\n\\n") : "";
+        const embed = {
+          author: { name: "FreeLavalinkVinster • Project updates" },
+          title: String(entry.title || "Project update").slice(0, 256),
+          url: "https://freelavalinkvinster.in/changelog",
+          description: String(entry.description || "A new project update has been published.").slice(0, 1800),
+          color: palette[category] || 0x65DFCF,
+          fields: [
+            { name: "📌 Category", value: category, inline: true },
+            { name: "🏷️ Version", value: String(entry.version || "Update").slice(0, 80), inline: true },
+            ...(changes ? [{ name: "What's changed", value: changes.slice(0, 1000), inline: false }] : [])
+          ],
+          footer: { text: "FreeLavalinkVinster • Changelog & announcements" },
+          timestamp: new Date(String(entry.date || new Date().toISOString()) + "T12:00:00.000Z").toISOString()
+        };
         try {
           const response = await fetch(data.url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content: lines.join("\n"), allowed_mentions: { parse: [] } }),
+            body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
             signal: AbortSignal.timeout(8000)
           });
           if (response.status === 401 || response.status === 403 || response.status === 404) {
