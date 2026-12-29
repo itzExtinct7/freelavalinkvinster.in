@@ -7,16 +7,6 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
-    version: "DELIVERY TEST",
-    date: "2026-12-29",
-    category: "General",
-    title: "Discord notification delivery test",
-    description: "This is a temporary test of the updated FreeLavalinkVinster Discord notification design.",
-    changes: [
-      { label: "Test checklist", items: ["Verify the new branded embed layout", "Verify category and release fields", "Verify delivery to subscribed Discord channels"] }
-    ]
-  },
-  {
     version: "INCIDENT",
     date: "2026-12-29",
     category: "Service Incident",
