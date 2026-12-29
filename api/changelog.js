@@ -10,10 +10,10 @@ const entries = [
     version: "TEST",
     date: "2026-12-29",
     category: "General",
-    title: "Webhook notification delivery test",
-    description: "This is a temporary test announcement to verify that subscribed Discord channels receive changelog notifications and that the private delivery monitoring report is generated.",
+    title: "Webhook notification design retest",
+    description: "A fresh test of the redesigned Discord changelog embeds and private delivery report.",
     changes: [
-      { label: "Test details", items: ["Temporary notification test", "No service behaviour or Lavalink node configuration has changed"] }
+      { label: "Verification", items: ["Testing the updated rich embed layout", "Checking subscriber delivery and private admin reporting"] }
     ]
   },
   {
