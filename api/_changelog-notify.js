@@ -23,29 +23,83 @@ async function recordDelivery(status, httpStatus, subscriberKey) {
   await command("LTRIM", EVENTS_KEY, "0", "99");
 }
 
-async function sendAdminSummary(counts, entryCount) {
+function categoryColor(category) {
+  const palette = {
+    "Service Incident": 0xEF4444,
+    "Maintenance": 0xF59E0B,
+    "Feature": 0xC7F36B,
+    "Improvement": 0x65DFCF,
+    "Fix": 0xF97316,
+    "Security": 0xA78BFA,
+    "General": 0x60A5FA
+  };
+  return palette[category] || 0x65DFCF;
+}
+
+function buildUpdateEmbed(entry) {
+  const category = String(entry.category || "Project update").slice(0, 80);
+  const fields = [
+    { name: "📌 CATEGORY", value: category, inline: true },
+    { name: "🏷️ RELEASE", value: String(entry.version || "Update").slice(0, 80), inline: true }
+  ];
+  if (Array.isArray(entry.changes)) {
+    for (const group of entry.changes.slice(0, 8)) {
+      const items = Array.isArray(group.items)
+        ? group.items.slice(0, 8).map(item => "• " + String(item).slice(0, 180)).join("\n")
+        : "";
+      const value = items || String(group.description || "").slice(0, 900);
+      if (value) fields.push({
+        name: String(group.label || "What's changed").slice(0, 256),
+        value: value.slice(0, 1024),
+        inline: false
+      });
+    }
+  }
+  return {
+    author: {
+      name: "FREELAVALINKVINSTER  /  PROJECT UPDATES",
+      url: "https://freelavalinkvinster.in"
+    },
+    title: String(entry.title || "Project update").slice(0, 256),
+    url: "https://freelavalinkvinster.in/changelog",
+    description: String(entry.description || "A new project update has been published.").slice(0, 1800),
+    color: categoryColor(category),
+    fields,
+    footer: { text: "Changelog & announcements  •  freelavalinkvinster.in" },
+    timestamp: new Date(String(entry.date || new Date().toISOString()) + "T12:00:00.000Z").toISOString()
+  };
+}
+
+async function sendAdminSummary(counts, successfulDeliveries) {
   const webhook = process.env.ADMIN_DISCORD_WEBHOOK_URL;
   if (!webhook) return;
   try {
     const url = new URL(webhook);
     if (url.protocol !== "https:" || !["discord.com", "discordapp.com"].includes(url.hostname.toLowerCase()) ||
         !/^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname)) return;
+    const attempts = counts.delivered + counts.failed;
+    const successRate = attempts ? Math.round((counts.delivered / attempts) * 100) : 0;
+    const hasIssues = counts.failed > 0 || counts.rate_limited > 0 || counts.disabled > 0;
     await fetch(webhook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         embeds: [{
-          title: "📬 Webhook delivery report",
-          description: "Changelog notification delivery summary for FreeLavalinkVinster.",
-          color: counts.failed || counts.rate_limited ? 0xF59E0B : 0x65DFCF,
+          author: { name: "FREELAVALINKVINSTER  /  PRIVATE MONITORING" },
+          title: hasIssues ? "⚠️ Webhook delivery report" : "✅ Webhook delivery complete",
+          description: hasIssues
+            ? "The latest changelog dispatch finished with delivery issues. Review the breakdown below."
+            : "The latest changelog dispatch completed successfully.",
+          color: hasIssues ? 0xF59E0B : 0x16A34A,
           fields: [
             { name: "✅ Delivered", value: String(counts.delivered), inline: true },
             { name: "❌ Failed", value: String(counts.failed), inline: true },
             { name: "⏳ Rate limited", value: String(counts.rate_limited), inline: true },
-            { name: "🧹 Inactive webhooks removed", value: String(counts.disabled), inline: true },
-            { name: "Successful notification deliveries", value: String(entryCount), inline: true }
+            { name: "🧹 Inactive endpoints removed", value: String(counts.disabled), inline: true },
+            { name: "📈 Success rate", value: attempts ? successRate + "%" : "—", inline: true },
+            { name: "📨 Successful deliveries", value: String(successfulDeliveries), inline: true }
           ],
-          footer: { text: "FreeLavalinkVinster • Private monitoring" },
+          footer: { text: "Private admin report  •  Subscriber URLs are never shown" },
           timestamp: new Date().toISOString()
         }],
         allowed_mentions: { parse: [] }
@@ -62,11 +116,10 @@ async function notifyNewEntries(entries) {
   const lock = await command("SET", LOCK_KEY, String(Date.now()), "NX", "EX", "45");
   if (lock !== "OK") return;
   const counts = { delivered: 0, failed: 0, rate_limited: 0, disabled: 0 };
-  let processedEntries = 0;
+  let successfulDeliveries = 0;
   try {
     const raw = await command("HGETALL", SUBSCRIBERS_KEY);
     if (!Array.isArray(raw) || raw.length < 2) return;
-    const newestId = feedId(entries[0]);
     const subscribers = [];
     for (let i = 0; i + 1 < raw.length; i += 2) {
       try { subscribers.push({ key: raw[i], data: JSON.parse(raw[i + 1]) }); } catch {}
@@ -77,44 +130,23 @@ async function notifyNewEntries(entries) {
       const previousIndex = entries.findIndex(item => feedId(item) === data.lastId);
       if (previousIndex === 0) return;
       if (previousIndex < 0) {
-        data.lastId = newestId;
+        data.lastId = feedId(entries[0]);
         await command("HSET", SUBSCRIBERS_KEY, key, JSON.stringify(data));
         return;
       }
       const pending = entries.slice(0, previousIndex).reverse();
       for (const entry of pending) {
-        const category = String(entry.category || "Project update").slice(0, 80);
-        const palette = {
-          "Service Incident": 0xEF4444, "Maintenance": 0xF59E0B,
-          "Feature": 0xC7F36B, "Improvement": 0x65DFCF,
-          "Fix": 0xF97316, "Security": 0xA78BFA, "General": 0x60A5FA
-        };
-        const changes = Array.isArray(entry.changes) ? entry.changes.slice(0, 5).map(group => {
-          const items = Array.isArray(group.items) ? group.items.slice(0, 5).map(item => "• " + String(item).slice(0, 180)).join("\\n") : "";
-          return items ? "**" + String(group.label || "Details").slice(0, 80) + "**\\n" + items : "";
-        }).filter(Boolean).join("\\n\\n") : "";
-        const embed = {
-          author: { name: "FreeLavalinkVinster • Project updates" },
-          title: String(entry.title || "Project update").slice(0, 256),
-          url: "https://freelavalinkvinster.in/changelog",
-          description: String(entry.description || "A new project update has been published.").slice(0, 1800),
-          color: palette[category] || 0x65DFCF,
-          fields: [
-            { name: "📌 Category", value: category, inline: true },
-            { name: "🏷️ Version", value: String(entry.version || "Update").slice(0, 80), inline: true },
-            ...(changes ? [{ name: "What's changed", value: changes.slice(0, 1000), inline: false }] : [])
-          ],
-          footer: { text: "FreeLavalinkVinster • Changelog & announcements" },
-          timestamp: new Date(String(entry.date || new Date().toISOString()) + "T12:00:00.000Z").toISOString()
-        };
         try {
           const response = await fetch(data.url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
+            body: JSON.stringify({
+              embeds: [buildUpdateEmbed(entry)],
+              allowed_mentions: { parse: [] }
+            }),
             signal: AbortSignal.timeout(8000)
           });
-          if (response.status === 401 || response.status === 403 || response.status === 404) {
+          if ([401, 403, 404].includes(response.status)) {
             counts.disabled++;
             await recordDelivery("disabled", response.status, key);
             await command("HDEL", SUBSCRIBERS_KEY, key);
@@ -133,7 +165,7 @@ async function notifyNewEntries(entries) {
             return;
           }
           counts.delivered++;
-          processedEntries++;
+          successfulDeliveries++;
           await recordDelivery("delivered", response.status, key);
           data.lastId = feedId(entry);
           await command("HSET", SUBSCRIBERS_KEY, key, JSON.stringify(data));
@@ -146,7 +178,7 @@ async function notifyNewEntries(entries) {
       }
     }));
     if (Object.values(counts).some(value => value > 0)) {
-      await sendAdminSummary(counts, processedEntries);
+      await sendAdminSummary(counts, successfulDeliveries);
     }
   } finally {
     await command("DEL", LOCK_KEY).catch(() => {});
