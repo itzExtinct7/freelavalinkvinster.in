@@ -69,8 +69,27 @@ async function notifyAdmin(event, details) {
   try {
     const count = Number(await command("HLEN", "vl:changelog:subscribers")) || 0;
     const timestamp = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "medium" }).format(new Date());
-    const lines = ["🔔 **FreeLavalinkVinster — Webhook activity**", "**Event:** " + event, details || "", "**Active subscriptions:** " + count, "**Time (IST):** " + timestamp].filter(Boolean);
-    await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: lines.join("\n"), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(5000) });
+    await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{
+          title: "🔔 Webhook activity",
+          description: "A subscription event occurred on FreeLavalinkVinster.",
+          color: event.toLowerCase().includes("failed") ? 0xEF4444 : 0x65DFCF,
+          fields: [
+            { name: "Event", value: event, inline: true },
+            { name: "Active subscriptions", value: String(count), inline: true },
+            ...(details ? [{ name: "Details", value: details.slice(0, 500) }] : []),
+            { name: "Time (IST)", value: timestamp }
+          ],
+          footer: { text: "FreeLavalinkVinster • Private admin alerts" },
+          timestamp: new Date().toISOString()
+        }],
+        allowed_mentions: { parse: [] }
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
   } catch (error) { console.error("Admin webhook notification failed:", error.message); }
 }
 async function subscribe(req, res) {
@@ -88,7 +107,18 @@ async function subscribe(req, res) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        content: "✅ **FreeLavalinkVinster updates connected!** This channel will receive new changelog entries and announcements automatically.",
+        embeds: [{
+          author: { name: "FreeLavalinkVinster • Notifications" },
+          title: "🎉 You're connected!",
+          description: "This Discord channel is now subscribed to project updates. New changelog entries and announcements will appear here automatically.",
+          color: 0x65DFCF,
+          fields: [
+            { name: "🔔 Notifications", value: "Changelog entries and service announcements", inline: true },
+            { name: "⚙️ Delivery", value: "Automatic", inline: true }
+          ],
+          footer: { text: "FreeLavalinkVinster • Subscription confirmed" },
+          timestamp: new Date().toISOString()
+        }],
         allowed_mentions: { parse: [] }
       }),
       signal: AbortSignal.timeout(8000)
