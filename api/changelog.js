@@ -53,10 +53,20 @@ function validWebhook(value) {
       /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname);
   } catch { return false; }
 }
+async function notifyAdmin(event, details) {
+  const webhook = process.env.ADMIN_DISCORD_WEBHOOK_URL;
+  if (!webhook || !validWebhook(webhook)) return;
+  try {
+    const count = Number(await command("HLEN", "vl:changelog:subscribers")) || 0;
+    const timestamp = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "medium" }).format(new Date());
+    const lines = ["🔔 **FreeLavalinkVinster — Webhook activity**", "**Event:** " + event, details || "", "**Active subscriptions:** " + count, "**Time (IST):** " + timestamp].filter(Boolean);
+    await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: lines.join("\n"), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(5000) });
+  } catch (error) { console.error("Admin webhook notification failed:", error.message); }
+}
 async function subscribe(req, res) {
   if (!configured()) return send(res, 503, { error: "Subscriptions are temporarily unavailable. Please try again later." });
   const webhook = typeof req.body?.webhook === "string" ? req.body.webhook.trim() : "";
-  if (!validWebhook(webhook)) return send(res, 400, { error: "Enter a valid Discord webhook URL." });
+  if (!validWebhook(webhook)) { await notifyAdmin("Failed subscription attempt", "Reason: Invalid Discord webhook URL."); return send(res, 400, { error: "Enter a valid Discord webhook URL." }); }
   try {
     const forwarded = req.headers["x-forwarded-for"];
     const ip = (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") || req.socket?.remoteAddress || "unknown";
@@ -73,7 +83,7 @@ async function subscribe(req, res) {
       }),
       signal: AbortSignal.timeout(8000)
     });
-    if (!check.ok) return send(res, 400, { error: "Discord could not deliver the test message. Check the webhook URL and try again." });
+    if (!check.ok) { await notifyAdmin("Failed subscription attempt", "Reason: Discord rejected the webhook test message."); return send(res, 400, { error: "Discord could not deliver the test message. Check the webhook URL and try again." }); }
     const key = crypto.createHash("sha256").update(webhook).digest("hex");
     const count = Number(await command("HLEN", "vl:changelog:subscribers")) || 0;
     const existing = await command("HGET", "vl:changelog:subscribers", key);
@@ -83,6 +93,7 @@ async function subscribe(req, res) {
     await command("HSET", "vl:changelog:subscribers", key, JSON.stringify({
       url: webhook, tokenHash, lastId: entries.length ? feedId(entries[0]) : null
     }));
+    await notifyAdmin(existing ? "Subscription refreshed" : "New subscription", "A Discord channel completed webhook verification.");
     return send(res, 201, {
       ok: true,
       message: "Webhook verified. This channel is subscribed to future changelog updates and announcements.",
@@ -105,6 +116,7 @@ async function unsubscribe(req, res) {
         try {
           if (JSON.parse(raw[i + 1]).tokenHash === tokenHash) {
             await command("HDEL", "vl:changelog:subscribers", raw[i]);
+            await notifyAdmin("Unsubscription", "A Discord channel removed its notification subscription.");
             return send(res, 200, { ok: true, message: "This Discord channel has been unsubscribed." });
           }
         } catch {}
