@@ -1,6 +1,7 @@
 "use strict";
 // Publish release notes by adding entries here. Keep dates in ISO 8601 format.
-const maintenance = [];\nconst entries = [
+const maintenance = [];
+const entries = [
   {
     version: "1.1.0",
     date: "2026-12-29",
