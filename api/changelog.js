@@ -7,6 +7,17 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
+    version: "INFRASTRUCTURE UPDATE",
+    date: "2026-12-30",
+    category: "Infrastructure",
+    title: "Planning an infrastructure upgrade for 3,000+ concurrent connections",
+    description: "FreeLavalinkVinster is consistently seeing around 800–900 concurrent connections. That level of support is far beyond what we initially planned for, so we're preparing an infrastructure upgrade to give the service more room to grow and handle the demand more reliably.",
+    changes: [
+      { label: "Upgrade plans", items: ["Targeting support for 3,000+ concurrent connections", "Focused on improving capacity, stability and reliability", "This upgrade is in the planning stage; further details will be shared as plans progress"] },
+      { label: "Thank you", items: ["Thank you to everyone using and supporting FreeLavalinkVinster. We genuinely appreciate the overwhelming support that has brought the project this far."] }
+    ]
+  },
+  {
     version: "SERVICE UPDATE",
     date: "2026-12-29",
     category: "Service Update",
