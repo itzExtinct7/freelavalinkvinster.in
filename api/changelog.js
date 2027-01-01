@@ -7,6 +7,17 @@ const { notifyNewEntries, feedId } = require("./_changelog-notify");
 const maintenance = [];
 const entries = [
   {
+    version: "COMMUNITY ANNOUNCEMENT",
+    date: "2027-01-01",
+    category: "Announcement",
+    title: "Happy New Year 2027!",
+    description: "A new year, new opportunities, and bigger goals ahead! The FreeLavalinkVinster team wishes every developer and community member a very Happy New Year. Thank you to everyone who supported the project, used our Lavalink nodes, shared feedback and helped us grow throughout 2026.",
+    changes: [
+      { label: "Looking ahead to 2027", items: ["Infrastructure improvements, with a focus on capacity and reliability", "Continued work towards more stable connections and fewer interruptions", "Better monitoring of node health and service availability", "Improvements to the developer experience and the way you use the service", "More features and refinements as the project continues to grow"] },
+      { label: "A note to our community", items: ["These are goals for the year ahead, not completed upgrades or guaranteed delivery dates. We will share further details as plans progress.", "Your support, patience and feedback mean a lot to us. Thank you for being part of the FreeLavalinkVinster journey."] }
+    ]
+  },
+  {
     version: "INFRASTRUCTURE UPDATE",
     date: "2026-12-30",
     category: "Infrastructure",
