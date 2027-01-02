@@ -43,10 +43,6 @@
       "destination": "/feedback.html"
     },
     {
-      "source": "/api-health",
-      "destination": "/api-health.html"
-    },
-    {
       "source": "/docs",
       "destination": "/docs.html"
     },
@@ -98,6 +94,13 @@
     {
       "path": "/api/collect",
       "schedule": "0 0 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/api-health",
+      "destination": "/status#api-monitoring",
+      "permanent": true
     }
   ]
 }
