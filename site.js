@@ -1,15 +1,7 @@
 (()=>{
  const headers=document.querySelectorAll(".top");
- document.querySelectorAll(".footer-links").forEach(nav=>{
-  [["/status","Status"],["/changelog","Changelog"]].forEach(([href,label])=>{
-   if(!nav.querySelector('a[href="'+href+'"]')){const a=document.createElement("a");a.href=href;a.textContent=label;nav.append(a);}
-  });
- });
  headers.forEach((header,index)=>{
   const nav=header.querySelector(".page-nav");if(!nav)return;
-  [["/status","Status"],["/changelog","Changelog"]].forEach(([href,label])=>{
-   if(!nav.querySelector('a[href="'+href+'"]')){const a=document.createElement("a");a.href=href;a.textContent=label;nav.append(a);}
-  });
   const clean=path=>path.replace(/\.html$/,"").replace(/\/$/,"")||"/";
   const current=clean(location.pathname);
   nav.querySelectorAll('a[href^="/"]').forEach(link=>{
